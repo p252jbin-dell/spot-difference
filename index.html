@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>找不同生成器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{
+ --paper:#efe9db;--card:#fffdf7;--ink:#2c2620;--muted:#7a6f60;--line:#ddd2bd;
+ --fest:#b94a48;--life:#2f5d8a;--toon:#6b4fa1;--accent:#2c2620;--good:#2e7d4f;--bad:#c0392b;
+}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;
+ background-image:radial-gradient(#e2d8c2 1.1px,transparent 1.1px);background-size:22px 22px;
+ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;cursor:pointer;min-height:40px}
+.wrap{max-width:1460px;margin:0 auto;padding:30px 26px 56px}
+/* header */
+header{display:flex;justify-content:space-between;gap:28px;align-items:flex-end;margin-bottom:24px}
+.kicker{display:inline-block;background:#f3d9d7;color:#9c3a38;font-size:13px;font-weight:700;letter-spacing:.18em;padding:4px 12px;margin-bottom:10px}
+h1{font-family:"Noto Serif TC",serif;font-size:clamp(38px,5vw,58px);margin:0 0 10px;letter-spacing:.04em;line-height:1.1}
+.lede{margin:0;color:#5d5344;font-size:16.5px;line-height:1.75;max-width:620px}
+.lede b{color:var(--ink)}
+.minis{display:flex;gap:14px;flex:none}
+.mini{width:158px;background:#fff;padding:8px 8px 6px;box-shadow:0 8px 22px rgba(80,64,36,.16);border:1px solid #e7ddc8;text-align:center;cursor:pointer;transition:transform .18s}
+.mini:hover{transform:translateY(-4px) rotate(0deg)!important}
+.mini:nth-child(1){transform:rotate(-2deg)}.mini:nth-child(2){transform:rotate(1.2deg)}.mini:nth-child(3){transform:rotate(-1deg)}
+.mini svg{width:100%;height:auto;display:block}
+.mini span{display:block;font-weight:700;font-size:14px;padding:5px 0 2px}
+.mini[data-theme=fest] span{color:var(--fest)}.mini[data-theme=life] span{color:var(--life)}.mini[data-theme=toon] span{color:var(--toon)}
+/* layout */
+main{display:grid;grid-template-columns:372px minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 4px 18px rgba(80,64,36,.08);padding:20px}
+.panel h2{font-family:"Noto Serif TC",serif;font-size:21px;margin:0}
+.panel .sub{color:var(--muted);font-size:13px;margin-left:8px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 16px;font-weight:700;font-size:14px;color:#5d5344}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.group{margin-top:20px}
+.group-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.dot{width:10px;height:10px;border-radius:50%}
+.group-head b{font-size:16px}.group-head span{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.scene-card{border:1.5px solid var(--line);background:#fff;border-radius:6px;padding:6px 6px 4px;text-align:center;transition:border-color .15s,transform .15s;min-height:44px}
+.scene-card:hover{transform:translateY(-2px)}
+.scene-card svg{width:100%;height:auto;display:block;border-radius:3px}
+.scene-card span{display:block;font-size:13.5px;font-weight:700;padding:5px 0 3px}
+.scene-card.sel{border-color:var(--ink);border-width:2.5px;padding:5px 5px 3px}
+/* game */
+.game{position:sticky;top:16px}
+.sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.sheet-title{font-family:"Noto Serif TC",serif;font-size:26px;margin:0}
+.sheet-desc{color:var(--muted);margin:5px 0 0;font-size:14.5px;line-height:1.6}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:#f6f0df;border:1px solid var(--line);border-radius:6px;padding:6px 14px;text-align:center;min-width:78px}
+.stat b{display:block;font-size:19px;line-height:1.25;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.progress{height:10px;background:#eee4cd;border-radius:99px;margin:16px 0 14px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d97757,#b94a48);border-radius:99px;transition:width .35s}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.figure{margin:0}
+.figure figcaption{display:flex;justify-content:space-between;font-weight:900;font-size:15px;padding:0 2px 7px}
+.figure figcaption span{color:var(--muted);font-weight:500;font-size:13px}
+.stage{border:2px solid #e3d7bd;border-radius:8px;overflow:hidden;background:#fff;line-height:0}
+.stage svg{width:100%;height:auto;display:block;cursor:crosshair;touch-action:manipulation}
+.stage svg .ring{fill:rgba(185,74,72,.08);stroke:#c0392b;stroke-width:5;stroke-dasharray:12 8;stroke-linecap:round}
+.stage svg .ring.hint{stroke:#e08a00;fill:rgba(224,138,0,.10);animation:pulse .55s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.45}to{opacity:1}}
+.stage svg .xmark{stroke:#c0392b;stroke-width:7;stroke-linecap:round}
+.done-banner{display:none;margin-top:14px;background:#e7f3ea;border:1.5px solid #9fceae;color:#1e5c38;border-radius:8px;padding:14px 18px;font-weight:700;font-size:16px;text-align:center}
+.done-banner.show{display:block}
+/* controls */
+.controls{margin-top:18px;border-top:1px dashed var(--line);padding-top:16px;display:grid;gap:14px}
+.ctl-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ctl-label{font-weight:900;font-size:14.5px;min-width:76px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:8px 22px;font-weight:700;font-size:15px;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink);color:#fff}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--ink);background:#fff;border-radius:6px;padding:9px 20px;font-weight:700;font-size:15px}
+.btn:hover{background:#f6f0df}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.primary:hover{background:#453b30}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.note{color:var(--muted);font-size:13.5px;line-height:1.7;margin:0}
+.name-line{display:none}
+footer{color:var(--muted);font-size:13.5px;text-align:center;margin-top:30px;line-height:1.8}
+@media(max-width:1080px){
+ main{grid-template-columns:1fr}
+ .game{position:static;order:-1}
+ header{flex-direction:column;align-items:flex-start}
+ .minis{width:100%}
+ .mini{flex:1;width:auto}
+ .cards{grid-template-columns:repeat(6,1fr)}
+}
+@media(max-width:640px){
+ .wrap{padding:20px 14px 44px}
+ .pair{grid-template-columns:1fr 1fr;gap:8px}
+ .cards{grid-template-columns:repeat(3,1fr)}
+ .panel{padding:14px}
+ .stat{min-width:64px;padding:5px 9px}
+ .seg button{padding:8px 16px}
+ .btn{padding:9px 6px;flex:1 1 30%;white-space:nowrap;font-size:14.5px}
+ .ctl-label{min-width:64px}
+ .figure figcaption{font-size:13.5px}
+ .figure figcaption span{display:none}
+}
+@media print{
+ body{background:#fff}
+ header,.picker,.controls,footer,.stats,.progress,.done-banner{display:none!important}
+ main{display:block}.game{position:static;border:0;box-shadow:none;padding:0}
+ .name-line{display:block;margin-top:18px;font-size:15px}
+ .wrap{padding:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div>
+  <span class="kicker">紙本找不同生成器</span>
+  <h1>找不同</h1>
+  <p class="lede">節慶、生活、卡通造型各 <b>12 個場景</b>（共 36 個），每組兩張圖藏著 <b>10 個或 20 個</b>不同。選場景、選數量，點圖就能玩；每按一次「換一組」，不同的位置就全部重洗，也可以下載圖片或印成 A4 帶活動。</p>
+ </div>
+ <div class="minis" id="minis"></div>
+</header>
+
+<main>
+ <section class="panel picker" aria-label="選場景">
+  <h2>選場景<span class="sub">點圖開始找不同</span></h2>
+  <div class="filters" id="filters">
+   <button class="chip on" data-f="all">全部</button>
+   <button class="chip" data-f="fest">節慶</button>
+   <button class="chip" data-f="life">生活</button>
+   <button class="chip" data-f="toon">卡通造型</button>
+  </div>
+  <div id="groups"></div>
+ </section>
+
+ <section class="panel game" aria-label="找不同遊戲">
+  <div class="sheet-head">
+   <div>
+    <h2 class="sheet-title" id="sceneName">—</h2>
+    <p class="sheet-desc" id="sceneDesc">—</p>
+   </div>
+   <div class="stats">
+    <div class="stat"><b id="stFound">0 / 10</b><span>已找到</span></div>
+    <div class="stat"><b id="stMiss">0</b><span>點錯</span></div>
+    <div class="stat"><b id="stTime">0:00</b><span>用時</span></div>
+   </div>
+  </div>
+  <div class="progress"><i id="bar"></i></div>
+  <div class="pair">
+   <figure class="figure"><figcaption>圖一<span>原圖</span></figcaption><div class="stage" id="stageA"></div></figure>
+   <figure class="figure"><figcaption>圖二<span>點出不一樣的地方</span></figcaption><div class="stage" id="stageB"></div></figure>
+  </div>
+  <div class="done-banner" id="doneBanner"></div>
+  <p class="name-line">姓名：＿＿＿＿＿＿　日期：＿＿＿＿＿＿　找到：＿＿＿ 個　用時：＿＿＿ 分</p>
+
+  <div class="controls">
+   <div class="ctl-row">
+    <span class="ctl-label">不同數量</span>
+    <div class="seg" id="countSeg">
+     <button data-n="10" class="on">10 個</button>
+     <button data-n="20">20 個</button>
+    </div>
+    <span class="note" id="countNote">10 個適合暖身，20 個要慢慢比對。</span>
+   </div>
+   <div class="btns">
+    <button class="btn primary" id="btnNew">換一組</button>
+    <button class="btn" id="btnRandom">隨機場景</button>
+    <button class="btn" id="btnHint">提示一下</button>
+    <button class="btn" id="btnAnswer">看解答</button>
+    <button class="btn" id="btnRestart">重新開始</button>
+   </div>
+   <div class="btns">
+    <button class="btn" id="btnPng">下載圖片</button>
+    <button class="btn" id="btnPngAns">下載解答圖</button>
+   </div>
+   <p class="note">列印：用瀏覽器的列印功能（Ctrl／⌘ + P），只會印出這一張題目，建議選 A4 橫向、邊界「無」、縮放 100%。下載的圖片是題目版（不含紅圈），解答圖會把每個不同圈出來。</p>
+  </div>
+ </section>
+</main>
+<footer>不同可能是顏色變了、東西不見了、變大變小、左右相反、轉了方向、移了位置，或多了一個小裝飾——慢慢比，全部都找得到。</footer>
+</div>
+<script>
+"use strict";
+/* ============ 小工具 ============ */
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const PALETTE=["#d9534f","#e8912d","#f2c14e","#5da85f","#3f8f7a","#4a90c2","#6b4fa1","#e06a9b","#8a5a3b","#4a4a55"];
+
+/* ============ 圖形元件庫（置中座標，約 80x80） ============ */
+const bow=(x,y,c)=>`<g transform="translate(${x} ${y})"><path d="M0 0 L-16 -9 L-16 9 Z" fill="${c}"/><path d="M0 0 L16 -9 L16 9 Z" fill="${c}"/><circle r="5.5" fill="#fff"/></g>`;
+const eye=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.4" fill="#33291f"/>`;
+const cheek=(x,y)=>`<circle cx="${x}" cy="${y}" r="6" fill="#f4a7a7" opacity=".75"/>`;
+const DRAW={
+sun:(c,v)=>`<g stroke="${c}" stroke-width="6" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<line x1="0" y1="-34" x2="0" y2="-44" transform="rotate(${a})"/>`).join("")}</g><circle r="30" fill="${c}"/>${eye(-10,-3)}${eye(10,-3)}<path d="M-9 8 Q0 16 9 8" stroke="#33291f" stroke-width="3.5" fill="none" stroke-linecap="round"/>${cheek(-18,7)}${cheek(18,7)}`,
+moon:(c,v)=>`<path d="M26 -34 A38 38 0 1 0 26 34 A30 30 0 1 1 26 -34Z" fill="${c}"/>${eye(-12,-6)}<path d="M-20 8 Q-13 13 -7 8" stroke="#33291f" stroke-width="3.5" fill="none" stroke-linecap="round"/>${v?`<path d="M18 -30 l3 8 8 1 -6 6 2 8 -7 -4 -7 4 2 -8 -6 -6 8 -1Z" fill="#f2c14e"/>`:""}`,
+cloud:(c,v)=>`<g fill="${c}"><ellipse cx="-18" cy="8" rx="24" ry="17"/><ellipse cx="14" cy="8" rx="27" ry="19"/><ellipse cx="-2" cy="-6" rx="24" ry="20"/></g>${eye(-9,4)}${eye(9,4)}<path d="M-6 12 Q0 17 6 12" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+star:(c,v)=>`<path d="M0 -40 L11 -13 L40 -12 L17 6 L25 35 L0 19 L-25 35 L-17 6 L-40 -12 L-11 -13Z" fill="${c}"/>${eye(-8,-4)}${eye(8,-4)}<path d="M-6 5 Q0 11 6 5" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+rainbow:(c,v)=>`<path d="M-42 26 A42 42 0 0 1 42 26" stroke="${c}" stroke-width="11" fill="none"/><path d="M-31 26 A31 31 0 0 1 31 26" stroke="#f2c14e" stroke-width="11" fill="none"/><path d="M-20 26 A20 20 0 0 1 20 26" stroke="#5da85f" stroke-width="11" fill="none"/><g fill="#fff"><ellipse cx="-40" cy="28" rx="17" ry="12"/><ellipse cx="40" cy="28" rx="17" ry="12"/></g>`,
+tree:(c,v)=>`<rect x="-6" y="14" width="12" height="26" rx="4" fill="#8a5a3b"/><circle cx="0" cy="-14" r="30" fill="${c}"/><circle cx="-24" cy="4" r="20" fill="${c}"/><circle cx="24" cy="4" r="20" fill="${c}"/>${v?`<circle cx="-14" cy="-18" r="6" fill="#d9534f"/><circle cx="12" cy="-6" r="6" fill="#d9534f"/><circle cx="-2" cy="8" r="6" fill="#d9534f"/><circle cx="18" cy="-26" r="6" fill="#d9534f"/>`:`${eye(-9,-12)}${eye(9,-12)}<path d="M-7 -2 Q0 4 7 -2" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>`}`,
+pine:(c,v)=>`<rect x="-6" y="26" width="12" height="16" rx="3" fill="#8a5a3b"/><path d="M0 -46 L24 -12 L12 -12 L30 14 L14 14 L34 38 L-34 38 L-14 14 L-30 14 L-12 -12 L-24 -12Z" fill="${c}"/>${v?`<circle cx="-12" cy="6" r="5.5" fill="#f2c14e"/><circle cx="12" cy="18" r="5.5" fill="#d9534f"/><circle cx="4" cy="-14" r="5.5" fill="#4a90c2"/>`:""}`,
+flower:(c,v)=>`<path d="M0 6 L0 40" stroke="#4e8a4e" stroke-width="6" stroke-linecap="round"/><path d="M0 26 Q-20 20 -22 6 Q-6 6 0 18Z" fill="#5da85f"/><g fill="${c}">${[0,72,144,216,288].map(a=>`<circle cx="0" cy="-20" r="13" transform="rotate(${a} 0 -6)"/>`).join("")}</g><circle cx="0" cy="-6" r="10" fill="#f7d154"/>${eye(-4,-8)}${eye(4,-8)}`,
+grass:(c,v)=>`<g stroke="${c}" stroke-width="6" stroke-linecap="round" fill="none"><path d="M-22 34 Q-26 4 -34 -14"/><path d="M-8 34 Q-10 0 -16 -24"/><path d="M4 34 Q4 -2 2 -30"/><path d="M16 34 Q20 2 28 -18"/><path d="M26 34 Q30 12 38 0"/></g>`,
+mushroom:(c,v)=>`<path d="M-36 2 A36 30 0 0 1 36 2 Q18 12 0 10 Q-18 12 -36 2Z" fill="${c}"/><circle cx="-16" cy="-14" r="7" fill="#fff"/><circle cx="12" cy="-20" r="6" fill="#fff"/><circle cx="20" cy="-4" r="5" fill="#fff"/><path d="M-14 10 L-11 36 Q0 42 11 36 L14 10Z" fill="#f6ead2"/>${eye(-6,22)}${eye(6,22)}`,
+house:(c,v)=>`<rect x="-34" y="-2" width="68" height="44" rx="4" fill="#fdf6e3"/><path d="M-44 0 L0 -42 L44 0Z" fill="${c}"/><rect x="-11" y="14" width="22" height="28" rx="9" fill="${v?"#4a90c2":"#8a5a3b"}"/><circle cx="6" cy="29" r="3" fill="#f2c14e"/><rect x="-29" y="10" width="14" height="14" rx="3" fill="#bfe3f2"/><rect x="15" y="10" width="14" height="14" rx="3" fill="#bfe3f2"/><rect x="20" y="-38" width="11" height="20" fill="#c9b18c"/>`,
+lantern:(c,v)=>`<line x1="0" y1="-48" x2="0" y2="-34" stroke="#8a5a3b" stroke-width="4"/><ellipse rx="27" ry="33" fill="${c}"/><path d="M-27 0 Q0 10 27 0 M-22 -20 Q0 -11 22 -20 M-22 20 Q0 29 22 20" stroke="rgba(0,0,0,.18)" stroke-width="3" fill="none"/><rect x="-13" y="-38" width="26" height="8" rx="3" fill="#f2c14e"/><rect x="-13" y="30" width="26" height="8" rx="3" fill="#f2c14e"/>${v?`<path d="M0 38 l0 14 M-7 38 l-3 12 M7 38 l3 12" stroke="#d9534f" stroke-width="4" stroke-linecap="round"/>`:`<circle r="8" fill="#f7d154"/>`}`,
+firecracker:(c,v)=>`<g>${[-20,0,20].map((x,i)=>`<rect x="${x-9}" y="${-30+((i%2)*8)}" width="18" height="58" rx="5" fill="${c}"/><rect x="${x-9}" y="${-12+((i%2)*8)}" width="18" height="9" fill="#f2c14e"/>`).join("")}</g><path d="M0 -40 q4 -10 12 -12" stroke="#8a5a3b" stroke-width="4" fill="none"/><path d="M14 -54 l2 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1Z" fill="#f2c14e"/>`,
+ingot:(c,v)=>`<path d="M-40 12 Q-42 -16 -14 -14 Q0 -30 14 -14 Q42 -16 40 12 Q20 30 0 30 Q-20 30 -40 12Z" fill="${c}"/><ellipse cx="0" cy="-12" rx="16" ry="10" fill="#f7d154"/>${eye(-9,8)}${eye(9,8)}<path d="M-6 16 Q0 21 6 16" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+boat:(c,v)=>`<path d="M-46 12 L46 12 L34 38 L-34 38Z" fill="${c}"/><rect x="-46" y="2" width="92" height="12" rx="5" fill="#8a5a3b"/><path d="M46 12 Q62 2 58 -20 Q44 -12 40 2Z" fill="#5da85f"/>${eye(50,-8)}<rect x="-4" y="-40" width="7" height="44" fill="#8a5a3b"/><path d="M3 -40 L34 -16 L3 -12Z" fill="#fdf6e3"/><path d="M-4 -34 L-28 -16 L-4 -12Z" fill="#f2c14e"/>${v?`<circle cx="-20" cy="25" r="6" fill="#fff"/><circle cx="2" cy="25" r="6" fill="#fff"/><circle cx="24" cy="25" r="6" fill="#fff"/>`:""}`,
+zongzi:(c,v)=>`<path d="M0 -42 L38 26 Q0 44 -38 26Z" fill="${c}"/><path d="M0 -42 L0 34 M0 -42 L-24 32 M0 -42 L24 32" stroke="rgba(0,0,0,.15)" stroke-width="3.5" fill="none"/><path d="M-30 12 Q0 24 30 12" stroke="#d9534f" stroke-width="6" fill="none"/>${eye(-9,2)}${eye(9,2)}<path d="M-6 12 Q0 17 6 12" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+pomelo:(c,v)=>`<path d="M0 -38 Q34 -30 36 6 Q36 40 0 42 Q-36 40 -36 6 Q-34 -30 0 -38Z" fill="${c}"/><path d="M0 -38 Q-4 -50 8 -54" stroke="#8a5a3b" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M8 -54 Q28 -56 30 -40 Q14 -36 8 -54Z" fill="#5da85f"/>${eye(-11,-2)}${eye(11,-2)}${cheek(-20,9)}${cheek(20,9)}<path d="M-7 9 Q0 15 7 9" stroke="#33291f" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+gift:(c,v)=>`<rect x="-32" y="-8" width="64" height="48" rx="5" fill="${c}"/><rect x="-37" y="-24" width="74" height="18" rx="5" fill="${c}" opacity=".82"/><rect x="-6" y="-24" width="12" height="64" fill="#f7d154"/>${v?bow(0,-34,"#d9534f"):`<path d="M0 -24 Q-26 -44 -28 -28 Q-28 -16 0 -24 Q28 -44 28 -28 Q28 -16 0 -24Z" fill="#f7d154"/>`}`,
+cake:(c,v)=>`<rect x="-38" y="2" width="76" height="36" rx="6" fill="${c}"/><path d="M-38 8 Q-28 22 -18 10 Q-8 24 2 10 Q12 24 22 10 Q32 22 38 8 L38 2 L-38 2Z" fill="#fff"/><rect x="-30" y="-22" width="60" height="26" rx="6" fill="${c}" opacity=".8"/><path d="M-30 -18 Q-20 -6 -10 -18 Q0 -4 10 -18 Q20 -6 30 -18 L30 -22 L-30 -22Z" fill="#fff"/>${v?`<circle cx="0" cy="-32" r="9" fill="#d9534f"/><path d="M0 -40 q3 -8 10 -9" stroke="#4e8a4e" stroke-width="3.5" fill="none"/>`:`<rect x="-3" y="-42" width="6" height="18" fill="#f2c14e"/><ellipse cx="0" cy="-47" rx="5" ry="7" fill="#e8912d"/>`}`,
+balloon:(c,v)=>`<ellipse cx="0" cy="-14" rx="27" ry="33" fill="${c}"/><path d="M-8 -34 Q-16 -18 -13 -2" stroke="rgba(255,255,255,.65)" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M-5 19 L5 19 L0 28Z" fill="${c}"/><path d="M0 28 Q-8 38 0 48" stroke="#8a7a63" stroke-width="3" fill="none"/>${eye(-8,-16)}${eye(8,-16)}<path d="M-6 -6 Q0 0 6 -6" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+flag:(c,v)=>`<rect x="-3" y="-44" width="6" height="88" rx="3" fill="#8a5a3b"/><path d="M3 -44 L44 -32 L3 -18Z" fill="${c}"/>${v?`<path d="M16 -36 l2.5 6 6 .8 -4.5 4 1.2 6 -5.2 -3 -5.2 3 1.2 -6 -4.5 -4 6 -.8Z" fill="#fff"/>`:""}`,
+snowman:(c,v)=>`<circle cy="20" r="27" fill="#fff"/><circle cy="-16" r="20" fill="#fff"/><path d="M-20 -30 L20 -30 L14 -48 L-14 -48Z" fill="${c}"/><rect x="-24" y="-33" width="48" height="7" rx="3" fill="${c}"/>${eye(-7,-18)}${eye(7,-18)}<path d="M0 -13 L16 -9 L0 -5Z" fill="#e8912d"/><path d="M-24 14 L-44 2 M24 14 L44 0" stroke="#8a5a3b" stroke-width="5" stroke-linecap="round"/>${v?`<path d="M-16 -2 Q0 6 16 -2 L14 8 Q0 15 -14 8Z" fill="#d9534f"/>`:`<circle cy="16" r="4" fill="#33291f"/><circle cy="30" r="4" fill="#33291f"/>`}`,
+pumpkin:(c,v)=>`<ellipse rx="38" ry="32" fill="${c}"/><path d="M-18 -28 Q-26 0 -18 28 M18 -28 Q26 0 18 28" stroke="rgba(0,0,0,.15)" stroke-width="4" fill="none"/><path d="M-4 -30 Q-2 -44 10 -46 L12 -34 Q4 -30 -4 -30Z" fill="#4e8a4e"/>${v?`<path d="M-20 -8 L-8 -8 L-14 4Z M20 -8 L8 -8 L14 4Z" fill="#33291f"/><path d="M-20 14 L-10 8 L-2 16 L6 8 L14 16 L20 12 L16 24 L-16 24Z" fill="#33291f"/>`:`${eye(-12,-6)}${eye(12,-6)}<path d="M-12 10 Q0 20 12 10" stroke="#33291f" stroke-width="4" fill="none" stroke-linecap="round"/>`}`,
+ghost:(c,v)=>`<path d="M-28 40 L-28 -8 A28 28 0 0 1 28 -8 L28 40 L16 28 L4 40 L-8 28 L-18 40Z" fill="${c}"/>${eye(-10,-8)}${eye(10,-8)}<ellipse cx="0" cy="4" rx="6" ry="8" fill="#33291f"/>${cheek(-19,2)}${cheek(19,2)}${v?bow(18,-32,"#e06a9b"):""}`,
+cat:(c,v)=>`<path d="M-30 -18 L-34 -44 L-10 -32Z M30 -18 L34 -44 L10 -32Z" fill="${c}"/><path d="M-27 -24 L-29 -38 L-16 -30Z M27 -24 L29 -38 L16 -30Z" fill="#f4a7a7"/><ellipse cy="26" rx="30" ry="20" fill="${c}"/><circle cy="-8" r="32" fill="${c}"/>${eye(-12,-12)}${eye(12,-12)}<path d="M-4 -2 L4 -2 L0 3Z" fill="#e06a9b"/><path d="M0 3 Q0 9 -7 9 M0 3 Q0 9 7 9" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-34 -2 L-20 0 M-33 8 L-20 6 M34 -2 L20 0 M33 8 L20 6" stroke="#b9a888" stroke-width="2.6" stroke-linecap="round"/><path d="M28 34 Q48 30 44 8" stroke="${c}" stroke-width="11" fill="none" stroke-linecap="round"/>${v?bow(24,-36,"#d9534f"):""}`,
+dog:(c,v)=>`<ellipse cx="-30" cy="-14" rx="12" ry="24" fill="${c}" opacity=".78"/><ellipse cx="30" cy="-14" rx="12" ry="24" fill="${c}" opacity=".78"/><ellipse cy="28" rx="28" ry="18" fill="${c}"/><circle cy="-10" r="31" fill="${c}"/><ellipse cy="2" rx="16" ry="12" fill="#fdf6e3"/>${eye(-12,-16)}${eye(12,-16)}<ellipse cy="-4" rx="7" ry="5" fill="#33291f"/><path d="M0 1 L0 7 M0 7 Q-6 12 -11 8 M0 7 Q6 12 11 8" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>${v?`<path d="M-18 16 Q0 24 18 16 L16 27 Q0 34 -16 27Z" fill="#d9534f"/><circle cy="29" r="6" fill="#f2c14e"/>`:""}`,
+rabbit:(c,v)=>`<ellipse cx="-15" cy="-34" rx="10" ry="26" fill="${c}"/><ellipse cx="15" cy="-34" rx="10" ry="26" fill="${c}"/><ellipse cx="-15" cy="-34" rx="5" ry="17" fill="#f4a7a7"/><ellipse cx="15" cy="-34" rx="5" ry="17" fill="#f4a7a7"/><ellipse cy="30" rx="27" ry="17" fill="${c}"/><circle cy="2" r="29" fill="${c}"/>${eye(-11,-2)}${eye(11,-2)}<path d="M-4 7 L4 7 L0 12Z" fill="#e06a9b"/><rect x="-6" y="13" width="12" height="10" rx="2" fill="#fff"/>${cheek(-19,8)}${cheek(19,8)}${v?bow(22,-22,"#e06a9b"):""}`,
+bear:(c,v)=>`<circle cx="-24" cy="-30" r="13" fill="${c}"/><circle cx="24" cy="-30" r="13" fill="${c}"/><circle cx="-24" cy="-30" r="6" fill="#f0d7b8"/><circle cx="24" cy="-30" r="6" fill="#f0d7b8"/><ellipse cy="30" rx="30" ry="19" fill="${c}"/><ellipse cy="32" rx="17" ry="12" fill="#f6ead2"/><circle cy="-10" r="32" fill="${c}"/><ellipse cy="0" rx="15" ry="11" fill="#f6ead2"/>${eye(-12,-16)}${eye(12,-16)}<ellipse cy="-5" rx="6.5" ry="4.8" fill="#33291f"/><path d="M0 0 L0 5 M0 5 Q-6 10 -11 7 M0 5 Q6 10 11 7" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>${v?bow(0,18,"#d9534f"):""}`,
+penguin:(c,v)=>`<ellipse cy="2" rx="31" ry="42" fill="${c}"/><ellipse cy="12" rx="20" ry="29" fill="#fff"/>${eye(-11,-20)}${eye(11,-20)}<path d="M-7 -12 L7 -12 L0 -3Z" fill="#e8912d"/><path d="M-30 -2 Q-46 12 -38 28 Q-28 22 -26 8Z M30 -2 Q46 12 38 28 Q28 22 26 8Z" fill="${c}"/><ellipse cx="-14" cy="44" rx="11" ry="5" fill="#e8912d"/><ellipse cx="14" cy="44" rx="11" ry="5" fill="#e8912d"/>${v?`<path d="M-17 -2 Q0 5 17 -2 L15 8 Q0 14 -15 8Z" fill="#d9534f"/>`:""}`,
+fish:(c,v)=>`<path d="M-42 0 Q-16 -30 18 -24 Q42 -14 42 0 Q42 14 18 24 Q-16 30 -42 0Z" fill="${c}"/><path d="M-38 0 L-56 -22 L-54 0 L-56 22Z" fill="${c}" opacity=".75"/><path d="M-6 -24 Q4 -38 18 -34 Q14 -24 6 -20Z" fill="${c}" opacity=".75"/>${eye(24,-6)}<path d="M34 6 Q28 11 22 7" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M6 -20 Q-2 0 6 20" stroke="rgba(255,255,255,.55)" stroke-width="5" fill="none"/>${v?`<circle cx="-16" cy="-6" r="5" fill="#fff"/><circle cx="-24" cy="8" r="4" fill="#fff"/>`:""}`,
+bird:(c,v)=>`<ellipse cy="6" rx="27" ry="30" fill="${c}"/><circle cx="14" cy="-22" r="17" fill="${c}"/><path d="M29 -24 L46 -18 L29 -11Z" fill="#e8912d"/>${eye(18,-26)}<path d="M-14 -4 Q-34 8 -20 24 Q-4 20 0 4Z" fill="${c}" opacity=".72"/><path d="M-24 22 L-44 36 L-18 36Z" fill="${c}" opacity=".72"/><path d="M-6 36 L-6 46 M10 36 L10 46" stroke="#e8912d" stroke-width="4" stroke-linecap="round"/>${v?bow(4,-38,"#e06a9b"):""}`,
+butterfly:(c,v)=>`<ellipse cx="-24" cy="-16" rx="22" ry="16" fill="${c}" transform="rotate(-28 -24 -16)"/><ellipse cx="24" cy="-16" rx="22" ry="16" fill="${c}" transform="rotate(28 24 -16)"/><ellipse cx="-20" cy="16" rx="18" ry="13" fill="${c}" opacity=".75" transform="rotate(24 -20 16)"/><ellipse cx="20" cy="16" rx="18" ry="13" fill="${c}" opacity=".75" transform="rotate(-24 20 16)"/><ellipse cy="0" rx="7" ry="26" fill="#4a3a2c"/><path d="M-3 -24 Q-16 -40 -24 -38 M3 -24 Q16 -40 24 -38" stroke="#4a3a2c" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="-24" cy="-16" r="6" fill="#fff" opacity=".8"/><circle cx="24" cy="-16" r="6" fill="#fff" opacity=".8"/>`,
+turtle:(c,v)=>`<ellipse cy="4" rx="40" ry="29" fill="${c}"/><path d="M-40 4 Q0 -8 40 4 M-18 -20 Q-12 4 -18 26 M18 -20 Q12 4 18 26" stroke="rgba(0,0,0,.16)" stroke-width="4" fill="none"/><circle cx="44" cy="-4" r="14" fill="#8fce8f"/>${eye(48,-8)}<path d="M50 2 Q55 5 58 1" stroke="#33291f" stroke-width="2.6" fill="none"/><ellipse cx="-28" cy="34" rx="11" ry="7" fill="#8fce8f"/><ellipse cx="26" cy="34" rx="11" ry="7" fill="#8fce8f"/>${v?`<path d="M0 -16 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1Z" fill="#f7d154"/>`:""}`,
+octopus:(c,v)=>`<path d="M-32 18 A32 34 0 0 1 32 18 Q32 34 20 30 Q14 42 4 32 Q-4 44 -14 32 Q-24 42 -30 30 Q-36 26 -32 18Z" fill="${c}"/>${eye(-12,-8)}${eye(12,-8)}<path d="M-7 4 Q0 10 7 4" stroke="#33291f" stroke-width="3.5" fill="none" stroke-linecap="round"/>${cheek(-21,3)}${cheek(21,3)}<circle cx="-16" cy="-26" r="5" fill="#fff" opacity=".7"/><circle cx="10" cy="-32" r="4" fill="#fff" opacity=".7"/>${v?bow(20,-34,"#f2c14e"):""}`,
+carrot:(c,v)=>`<path d="M-20 -8 Q0 -20 20 -8 L6 44 Q0 52 -6 44Z" fill="${c}"/><path d="M-14 8 L4 4 M-9 24 L8 20" stroke="rgba(0,0,0,.16)" stroke-width="4" stroke-linecap="round"/><path d="M0 -14 Q-4 -36 -18 -44 M2 -15 Q4 -38 14 -46 M0 -14 Q-14 -30 -28 -30" stroke="#4e8a4e" stroke-width="7" fill="none" stroke-linecap="round"/>${eye(-6,10)}${eye(8,10)}`,
+apple:(c,v)=>`<path d="M0 -22 Q22 -38 36 -16 Q44 12 24 34 Q10 46 0 38 Q-10 46 -24 34 Q-44 12 -36 -16 Q-22 -38 0 -22Z" fill="${c}"/><path d="M0 -26 Q2 -42 14 -48" stroke="#8a5a3b" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M12 -46 Q34 -50 36 -32 Q18 -28 12 -46Z" fill="#5da85f"/><path d="M-24 -12 Q-30 4 -22 18" stroke="rgba(255,255,255,.6)" stroke-width="6" fill="none" stroke-linecap="round"/>${eye(-9,4)}${eye(9,4)}<path d="M-6 13 Q0 18 6 13" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+bread:(c,v)=>`<path d="M-38 6 A30 26 0 0 1 38 6 L34 34 Q0 44 -34 34Z" fill="${c}"/><path d="M-22 -12 L-12 -2 M-4 -17 L6 -7 M14 -14 L24 -4" stroke="rgba(255,255,255,.65)" stroke-width="6" stroke-linecap="round"/>${eye(-10,16)}${eye(10,16)}<path d="M-6 25 Q0 30 6 25" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+cup:(c,v)=>`<path d="M-28 -18 L28 -18 L23 32 Q0 42 -23 32Z" fill="${c}"/><path d="M28 -10 Q46 -6 42 8 Q38 20 24 18" stroke="${c}" stroke-width="8" fill="none"/><ellipse cy="-18" rx="28" ry="7" fill="#8a5a3b"/><path d="M-12 -32 Q-18 -42 -10 -50 M8 -32 Q2 -42 10 -50" stroke="#c9b18c" stroke-width="4.5" fill="none" stroke-linecap="round"/>${eye(-9,4)}${eye(9,4)}<path d="M-6 13 Q0 18 6 13" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+teapot:(c,v)=>`<ellipse cy="8" rx="34" ry="28" fill="${c}"/><path d="M-32 -2 Q-52 -14 -50 2 Q-40 8 -30 12Z" fill="${c}"/><path d="M32 -6 Q50 -4 46 12 Q42 24 30 20" stroke="${c}" stroke-width="8" fill="none"/><ellipse cy="-20" rx="17" ry="7" fill="${c}" opacity=".8"/><circle cy="-28" r="6" fill="#f2c14e"/>${eye(-10,4)}${eye(10,4)}<path d="M-6 13 Q0 18 6 13" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+basket:(c,v)=>`<path d="M-38 -6 L38 -6 L30 38 L-30 38Z" fill="${c}"/><path d="M-38 8 L36 8 M-34 24 L33 24 M-16 -6 L-12 38 M4 -6 L4 38 M22 -6 L18 38" stroke="rgba(0,0,0,.16)" stroke-width="4" fill="none"/><path d="M-30 -6 Q0 -48 30 -6" stroke="#8a5a3b" stroke-width="7" fill="none"/><circle cx="-16" cy="-12" r="11" fill="#d9534f"/><circle cx="4" cy="-16" r="11" fill="#e8912d"/><circle cx="22" cy="-11" r="10" fill="#5da85f"/>`,
+book:(c,v)=>`<path d="M0 -30 Q-22 -40 -38 -32 L-38 32 Q-20 24 0 34 Q20 24 38 32 L38 -32 Q22 -40 0 -30Z" fill="${c}"/><path d="M0 -30 L0 34" stroke="rgba(0,0,0,.2)" stroke-width="4"/><path d="M-30 -18 Q-16 -24 -7 -18 M-30 -4 Q-16 -10 -7 -4 M7 -18 Q16 -24 30 -18 M7 -4 Q16 -10 30 -4" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>${v?`<path d="M22 12 l14 0 -3 20 -8 -6 -8 6Z" fill="#d9534f" transform="translate(-6 0)"/>`:""}`,
+lamp:(c,v)=>`<path d="M-26 6 L-14 -34 L14 -34 L26 6Z" fill="${c}"/><rect x="-4" y="6" width="8" height="30" fill="#8a5a3b"/><ellipse cy="40" rx="20" ry="6" fill="#8a5a3b"/>${v?`<circle cy="-12" r="9" fill="#f7d154"/>`:`${eye(-8,-14)}${eye(8,-14)}<path d="M-5 -5 Q0 0 5 -5" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>`}`,
+clock:(c,v)=>`<circle r="38" fill="#fff"/><circle r="38" fill="none" stroke="${c}" stroke-width="9"/>${[0,90,180,270].map(a=>`<line x1="0" y1="-27" x2="0" y2="-20" stroke="#8a7a63" stroke-width="4" stroke-linecap="round" transform="rotate(${a})"/>`).join("")}<path d="M0 0 L0 -20 M0 0 L14 6" stroke="#33291f" stroke-width="5" stroke-linecap="round"/><circle r="4.5" fill="#d9534f"/>`,
+window:(c,v)=>`<rect x="-36" y="-42" width="72" height="84" rx="6" fill="${c}"/><rect x="-28" y="-34" width="56" height="68" rx="3" fill="#cfeaf7"/><path d="M0 -34 L0 34 M-28 0 L28 0" stroke="${c}" stroke-width="7"/><circle cx="14" cy="-18" r="8" fill="#f7d154"/><path d="M-28 34 Q-10 14 4 26 Q18 12 28 24 L28 34Z" fill="#8fce8f"/>${v?`<path d="M-36 -42 L-14 -42 L-20 20 L-36 34Z" fill="#e06a9b" opacity=".85"/><path d="M36 -42 L14 -42 L20 20 L36 34Z" fill="#e06a9b" opacity=".85"/>`:""}`,
+sofa:(c,v)=>`<rect x="-46" y="-24" width="92" height="42" rx="14" fill="${c}"/><rect x="-52" y="-4" width="24" height="38" rx="11" fill="${c}" opacity=".85"/><rect x="28" y="-4" width="24" height="38" rx="11" fill="${c}" opacity=".85"/><rect x="-34" y="10" width="68" height="24" rx="9" fill="${c}" opacity=".72"/><line x1="0" y1="-22" x2="0" y2="30" stroke="rgba(0,0,0,.14)" stroke-width="4"/><rect x="-38" y="36" width="9" height="12" fill="#8a5a3b"/><rect x="29" y="36" width="9" height="12" fill="#8a5a3b"/>${v?`<rect x="-30" y="-14" width="24" height="24" rx="6" fill="#f2c14e" transform="rotate(-8 -18 -2)"/><rect x="8" y="-14" width="24" height="24" rx="6" fill="#e06a9b" transform="rotate(8 20 -2)"/>`:""}`,
+tv:(c,v)=>`<rect x="-44" y="-30" width="88" height="58" rx="8" fill="#3a3a44"/><rect x="-36" y="-22" width="72" height="42" rx="4" fill="${c}"/><circle cx="-12" cy="-6" r="10" fill="#f7d154"/><path d="M-36 20 Q-14 -2 2 12 Q20 -4 36 10 L36 20Z" fill="#5da85f"/><path d="M-16 -30 L-30 -48 M16 -30 L30 -48" stroke="#3a3a44" stroke-width="4.5" stroke-linecap="round"/><rect x="-6" y="28" width="12" height="10" fill="#3a3a44"/><rect x="-24" y="38" width="48" height="6" rx="3" fill="#3a3a44"/>`,
+table:(c,v)=>`<rect x="-50" y="-16" width="100" height="13" rx="5" fill="${c}"/><rect x="-42" y="-3" width="10" height="44" fill="${c}" opacity=".8"/><rect x="32" y="-3" width="10" height="44" fill="${c}" opacity=".8"/><path d="M-50 -16 L50 -16 L42 2 L-42 2Z" fill="#fff" opacity=".35"/>`,
+chair:(c,v)=>`<rect x="-26" y="-44" width="52" height="46" rx="10" fill="${c}"/><rect x="-30" y="0" width="60" height="14" rx="6" fill="${c}" opacity=".82"/><rect x="-26" y="14" width="9" height="30" fill="#8a5a3b"/><rect x="17" y="14" width="9" height="30" fill="#8a5a3b"/>${v?`<circle cy="-22" r="10" fill="#f7d154"/>`:""}`,
+plant:(c,v)=>`<path d="M-24 6 L24 6 L17 42 L-17 42Z" fill="${c}"/><rect x="-27" y="-4" width="54" height="13" rx="5" fill="${c}" opacity=".82"/><path d="M0 -4 Q-4 -34 -24 -42 Q-26 -16 -4 -8 M0 -4 Q2 -40 16 -50 Q24 -22 4 -8 M0 -4 Q-16 -26 -34 -24 Q-24 -4 -2 -6 M0 -4 Q18 -24 34 -20 Q26 0 2 -6" fill="#5da85f"/>${eye(-8,20)}${eye(8,20)}<path d="M-5 28 Q0 32 5 28" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+umbrella:(c,v)=>`<path d="M-48 2 A48 42 0 0 1 48 2 Q36 -8 24 2 Q12 -8 0 2 Q-12 -8 -24 2 Q-36 -8 -48 2Z" fill="${c}"/><path d="M0 -40 L0 34 Q0 46 12 44" stroke="#8a5a3b" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M0 -40 Q-24 -26 -30 0 M0 -40 Q24 -26 30 0" stroke="rgba(255,255,255,.5)" stroke-width="4" fill="none"/>${v?`<circle cx="-22" cy="-16" r="6" fill="#fff"/><circle cx="18" cy="-22" r="6" fill="#fff"/><circle cx="2" cy="-8" r="5" fill="#fff"/>`:""}`,
+kite:(c,v)=>`<path d="M0 -46 L34 -6 L0 40 L-34 -6Z" fill="${c}"/><path d="M0 -46 L0 40 M-34 -6 L34 -6" stroke="rgba(255,255,255,.55)" stroke-width="4"/><path d="M0 40 Q-12 54 2 64" stroke="#8a7a63" stroke-width="3.5" fill="none"/>${eye(-9,-14)}${eye(9,-14)}<path d="M-6 -4 Q0 2 6 -4" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+ball:(c,v)=>`<circle r="36" fill="${c}"/><path d="M-36 0 Q0 -22 36 0 Q0 22 -36 0Z" fill="#fff" opacity=".85"/><path d="M0 -36 Q-20 0 0 36 M0 -36 Q20 0 0 36" stroke="rgba(0,0,0,.14)" stroke-width="4" fill="none"/>${eye(-10,-14)}${eye(10,-14)}${v?`<path d="M0 8 l3.5 8 8.5 1 -6.2 5.8 1.7 8.4 -7.5 -4.2 -7.5 4.2 1.7 -8.4 -6.2 -5.8 8.5 -1Z" fill="#f7d154"/>`:""}`,
+car:(c,v)=>`<path d="M-48 16 L-44 -6 Q-42 -16 -30 -17 L-16 -34 Q-12 -40 0 -40 L22 -40 Q32 -40 38 -30 L48 -14 Q54 -8 52 16Z" fill="${c}"/><path d="M-14 -32 L-4 -32 L-4 -17 L-24 -17Z M4 -32 L20 -32 L32 -17 L4 -17Z" fill="#cfeaf7"/><rect x="-50" y="12" width="104" height="16" rx="7" fill="${c}" opacity=".85"/><circle cx="-28" cy="30" r="13" fill="#3a3a44"/><circle cx="30" cy="30" r="13" fill="#3a3a44"/><circle cx="-28" cy="30" r="5.5" fill="#d9d9d9"/><circle cx="30" cy="30" r="5.5" fill="#d9d9d9"/><circle cx="46" cy="4" r="5" fill="#f7d154"/>`,
+temple:(c,v)=>`<path d="M-84 -16 Q-66 -30 -42 -36 L0 -56 L42 -36 Q66 -30 84 -16 Q66 -6 50 -14 L-50 -14 Q-66 -6 -84 -16Z" fill="${c}"/><path d="M-56 -24 Q0 -40 56 -24 M-34 -34 Q0 -46 34 -34" stroke="rgba(0,0,0,.22)" stroke-width="3.5" fill="none"/><circle cx="-70" cy="-24" r="6" fill="#f2c14e"/><circle cx="70" cy="-24" r="6" fill="#f2c14e"/><circle cy="-58" r="6" fill="#f2c14e"/><rect x="-58" y="-14" width="116" height="62" fill="#fdf3da"/><rect x="-58" y="-14" width="116" height="10" fill="#8a3b2e"/><rect x="-26" y="-12" width="52" height="15" rx="3" fill="#3a2a1c"/><text y="0" text-anchor="middle" font-size="12" font-weight="bold" fill="#f7d154" font-family="sans-serif">廟</text><rect x="-52" y="-2" width="10" height="50" fill="#c0392b"/><rect x="42" y="-2" width="10" height="50" fill="#c0392b"/><rect x="-18" y="8" width="36" height="40" rx="16" fill="#7a2a20"/><circle cx="-5" cy="29" r="3.5" fill="#f2c14e"/><circle cx="5" cy="29" r="3.5" fill="#f2c14e"/><rect x="-38" y="10" width="16" height="22" fill="#bfe3f2"/><rect x="22" y="10" width="16" height="22" fill="#bfe3f2"/><path d="M-38 21 L-22 21 M-30 10 L-30 32 M22 21 L38 21 M30 10 L30 32" stroke="#8a3b2e" stroke-width="2.5"/>${v?`<rect x="-64" y="2" width="11" height="42" fill="#d9534f"/><rect x="53" y="2" width="11" height="42" fill="#d9534f"/><text x="-58.5" y="30" text-anchor="middle" font-size="13" font-weight="bold" fill="#f7d154" font-family="sans-serif">春</text><text x="58.5" y="30" text-anchor="middle" font-size="13" font-weight="bold" fill="#f7d154" font-family="sans-serif">福</text>`:`<circle cx="-47" cy="8" r="7" fill="#e8912d"/><circle cx="47" cy="8" r="7" fill="#e8912d"/>`}<rect x="-66" y="48" width="132" height="8" rx="3" fill="#c9b18c"/>`,
+paifang:(c,v)=>`<rect x="-52" y="-18" width="11" height="66" fill="#a93226"/><rect x="41" y="-18" width="11" height="66" fill="#a93226"/><rect x="-70" y="-34" width="140" height="12" rx="3" fill="${c}"/><path d="M-78 -34 Q-60 -48 -34 -50 L0 -60 L34 -50 Q60 -48 78 -34 Q60 -28 46 -34 L-46 -34 Q-60 -28 -78 -34Z" fill="#c0392b"/><circle cx="-64" cy="-42" r="5" fill="#f2c14e"/><circle cx="64" cy="-42" r="5" fill="#f2c14e"/><rect x="-30" y="-30" width="60" height="20" rx="3" fill="#3a2a1c"/><text y="-15" text-anchor="middle" font-size="14" font-weight="bold" fill="#f7d154" font-family="sans-serif">廟會</text><rect x="-70" y="-6" width="34" height="8" fill="${c}"/><rect x="36" y="-6" width="34" height="8" fill="${c}"/>${v?`<ellipse cx="-58" cy="14" rx="10" ry="13" fill="#d9534f"/><ellipse cx="58" cy="14" rx="10" ry="13" fill="#d9534f"/><path d="M-58 27 l0 9 M58 27 l0 9" stroke="#d9534f" stroke-width="3.5" stroke-linecap="round"/>`:`<circle cx="-58" cy="10" r="6" fill="#f2c14e"/><circle cx="58" cy="10" r="6" fill="#f2c14e"/>`}<rect x="-60" y="46" width="26" height="8" rx="3" fill="#c9b18c"/><rect x="34" y="46" width="26" height="8" rx="3" fill="#c9b18c"/>`,
+lion:(c,v)=>`<path d="M-6 -18 Q34 -34 58 -12 Q72 2 58 16 Q34 30 2 20 L-8 4Z" fill="${c}"/><path d="M8 -24 Q16 -2 8 22 M30 -28 Q38 -2 30 24 M50 -18 Q56 0 48 18" stroke="#f7d154" stroke-width="6" fill="none"/><path d="M56 -10 Q76 -22 72 -40" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="72" cy="-42" r="9" fill="#f7d154"/><rect x="6" y="20" width="13" height="24" rx="5" fill="#3a4a63"/><rect x="38" y="20" width="13" height="24" rx="5" fill="#3a4a63"/><ellipse cx="12" cy="46" rx="11" ry="5" fill="#33291f"/><ellipse cx="44" cy="46" rx="11" ry="5" fill="#33291f"/><circle cx="-34" cy="-8" r="36" fill="${c}"/><circle cx="-58" cy="-34" r="11" fill="#f7d154"/><circle cx="-12" cy="-36" r="11" fill="#f7d154"/><path d="M-34 -44 Q-30 -62 -16 -64 Q-24 -50 -24 -42Z" fill="#f2c14e"/><circle cx="-48" cy="-16" r="11" fill="#fff"/><circle cx="-20" cy="-16" r="11" fill="#fff"/><circle cx="-48" cy="-16" r="5" fill="#33291f"/><circle cx="-20" cy="-16" r="5" fill="#33291f"/><ellipse cx="-34" cy="0" rx="13" ry="9" fill="${v?"#3f8f5f":"#f7d154"}"/><circle cx="-39" cy="-1" r="2.8" fill="#33291f"/><circle cx="-29" cy="-1" r="2.8" fill="#33291f"/><path d="M-58 12 Q-34 30 -10 12 L-14 26 Q-34 36 -54 26Z" fill="#7a2a20"/><path d="M-50 16 L-44 16 L-47 24Z M-34 20 L-28 20 L-31 28Z M-20 16 L-14 15 L-17 23Z" fill="#fff"/><path d="M-62 22 q4 14 -2 24 M-48 30 q2 14 -4 22 M-20 30 q-2 14 4 22 M-8 20 q6 12 2 24" stroke="#fdf6e3" stroke-width="6" fill="none" stroke-linecap="round"/>${v?`<circle cx="-34" cy="-34" r="8" fill="#e06a9b"/><circle cx="-34" cy="-34" r="3.5" fill="#f7d154"/>`:""}`,
+tanghulu:(c,v)=>`<path d="M-8 48 L12 -46" stroke="#c9a86a" stroke-width="5" stroke-linecap="round"/>${[[9,-34],[5,-14],[1,6],[-3,26]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="13" fill="${c}"/><circle cx="${p[0]-4}" cy="${p[1]-4}" r="4" fill="#fff" opacity=".65"/>`).join("")}${v?`<circle cx="14" cy="-50" r="10" fill="#a8c256"/><circle cx="10" cy="-54" r="3.2" fill="#fff" opacity=".7"/>`:`<path d="M12 -46 q8 -10 18 -8 q-4 10 -18 8Z" fill="#5da85f"/>`}`,
+stall:(c,v)=>`<path d="M-52 -22 L52 -22 L40 -46 L-40 -46Z" fill="${c}"/><path d="M-34 -45 L-24 -22 M-12 -46 L-8 -22 M12 -46 L8 -22 M34 -45 L24 -22" stroke="#fff" stroke-width="7"/><rect x="-48" y="-22" width="6" height="58" fill="#8a5a3b"/><rect x="42" y="-22" width="6" height="58" fill="#8a5a3b"/><rect x="-50" y="8" width="100" height="34" rx="4" fill="#b07a45"/><rect x="-50" y="8" width="100" height="10" fill="#8a5a3b"/><circle cx="-30" cy="-2" r="11" fill="#e8912d"/><circle cx="-12" cy="-4" r="11" fill="#d9534f"/><circle cx="8" cy="-2" r="11" fill="#f2c14e"/><rect x="22" y="-16" width="16" height="24" rx="4" fill="#bfe3f2"/><rect x="25" y="-12" width="10" height="8" fill="#e06a9b"/>${v?`<ellipse cx="-40" cy="-12" rx="8" ry="10" fill="#d9534f"/><ellipse cx="40" cy="-12" rx="8" ry="10" fill="#d9534f"/>`:`<rect x="-16" y="20" width="32" height="14" rx="3" fill="#fdf6e3"/><circle cx="0" cy="27" r="4.5" fill="#d9534f"/>`}`,
+couplet:(c,v)=>`<rect x="-14" y="-44" width="28" height="88" rx="3" fill="${c}"/><rect x="-10" y="-40" width="20" height="80" fill="none" stroke="#f7d154" stroke-width="2.5"/><text y="12" text-anchor="middle" font-size="30" font-weight="bold" fill="#f7d154" font-family="sans-serif">${v?"福":"春"}</text><path d="M0 44 l0 12 M-6 44 l-3 10 M6 44 l3 10" stroke="#d9534f" stroke-width="3.5" stroke-linecap="round"/>`,
+fu:(c,v)=>`<path d="M0 -40 L40 0 L0 40 L-40 0Z" fill="${c}"/><path d="M0 -33 L33 0 L0 33 L-33 0Z" fill="none" stroke="#f7d154" stroke-width="3"/><text y="13" text-anchor="middle" font-size="34" font-weight="bold" fill="#f7d154" font-family="sans-serif">福</text><path d="M0 40 l0 14 M-7 40 l-4 12 M7 40 l4 12" stroke="#d9534f" stroke-width="4" stroke-linecap="round"/>${v?`<circle cx="0" cy="-40" r="6" fill="#f7d154"/><circle cx="-40" cy="0" r="5" fill="#f7d154"/><circle cx="40" cy="0" r="5" fill="#f7d154"/>`:""}`,
+kumquat:(c,v)=>`<path d="M-24 18 L24 18 L17 46 L-17 46Z" fill="${c}"/><rect x="-27" y="10" width="54" height="11" rx="4" fill="${c}" opacity=".82"/><path d="M0 12 L0 -12" stroke="#8a5a3b" stroke-width="7" stroke-linecap="round"/><circle cx="0" cy="-26" r="27" fill="#3f8f5f"/><circle cx="-24" cy="-12" r="18" fill="#4da368"/><circle cx="24" cy="-12" r="18" fill="#4da368"/>${[[-18,-30],[8,-42],[20,-18],[-6,-16],[-28,-8],[30,-30],[2,-28]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6.5" fill="#e8912d"/>`).join("")}${v?`<rect x="-34" y="-2" width="12" height="17" rx="2" fill="#d9534f"/><rect x="22" y="-2" width="12" height="17" rx="2" fill="#d9534f"/>`:""}${eye(-8,30)}${eye(8,30)}`,
+biglantern:(c,v)=>`<path d="M-34 52 L34 52 L24 34 L-24 34Z" fill="#5a4670"/><rect x="-40" y="52" width="80" height="9" rx="3" fill="#403354"/><rect x="-5" y="16" width="10" height="20" fill="#8a5a3b"/><ellipse cy="-18" rx="54" ry="46" fill="${c}"/><path d="M-54 -18 Q0 -4 54 -18 M-46 -42 Q0 -30 46 -42 M-46 6 Q0 18 46 6 M-28 -58 Q-38 -18 -28 22 M28 -58 Q38 -18 28 22" stroke="rgba(0,0,0,.16)" stroke-width="3.5" fill="none"/><circle cy="-18" r="19" fill="#f7d154"/><text y="-9" text-anchor="middle" font-size="24" font-weight="bold" fill="#b94a48" font-family="sans-serif">元</text><rect x="-20" y="-70" width="40" height="10" rx="4" fill="#f2c14e"/><rect x="-20" y="24" width="40" height="10" rx="4" fill="#f2c14e"/>${v?`<path d="M0 -92 l4.5 11 12 1.2 -9 8 2.6 11.8 -10.1 -6 -10.1 6 2.6 -11.8 -9 -8 12 -1.2Z" fill="#f7d154"/>`:`<circle cy="-76" r="7" fill="#e06a9b"/>`}<path d="M-14 34 l-4 12 M0 34 l0 14 M14 34 l4 12" stroke="#d9534f" stroke-width="4" stroke-linecap="round"/>`,
+fishlantern:(c,v)=>`<line x1="0" y1="-52" x2="0" y2="-30" stroke="#c9b18c" stroke-width="3.5"/><path d="M-40 0 Q-14 -30 20 -24 Q44 -14 44 0 Q44 14 20 24 Q-14 30 -40 0Z" fill="${c}"/><path d="M-36 0 L-56 -24 L-53 0 L-56 24Z" fill="${c}" opacity=".75"/><path d="M-4 -23 Q6 -38 20 -33 Q15 -23 7 -19Z M-2 23 Q8 36 20 31 Q14 22 6 19Z" fill="#f2c14e"/><circle cx="26" cy="-6" r="6" fill="#fff"/><circle cx="27" cy="-6" r="3" fill="#33291f"/><path d="M36 7 Q30 12 24 8" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M4 -20 Q-4 0 4 20 M-16 -16 Q-22 0 -16 16" stroke="rgba(255,255,255,.55)" stroke-width="4.5" fill="none"/>${v?`<circle cx="-24" cy="-8" r="5" fill="#f7d154"/><circle cx="-28" cy="8" r="4" fill="#f7d154"/>`:""}<path d="M0 28 l0 14 M-7 26 l-4 12 M7 26 l4 12" stroke="#d9534f" stroke-width="3.5" stroke-linecap="round"/>`,
+rabbitlantern:(c,v)=>`<line x1="0" y1="-58" x2="0" y2="-42" stroke="#c9b18c" stroke-width="3.5"/><ellipse cx="-15" cy="-34" rx="9" ry="22" fill="${c}"/><ellipse cx="15" cy="-34" rx="9" ry="22" fill="${c}"/><ellipse cx="-15" cy="-34" rx="4.5" ry="14" fill="#f4a7a7"/><ellipse cx="15" cy="-34" rx="4.5" ry="14" fill="#f4a7a7"/><ellipse cy="4" rx="31" ry="34" fill="${c}"/>${eye(-11,-4)}${eye(11,-4)}<path d="M-4 5 L4 5 L0 10Z" fill="#e06a9b"/><rect x="-6" y="12" width="12" height="10" rx="2" fill="#fff"/>${cheek(-20,8)}${cheek(20,8)}<ellipse cx="-30" cy="14" rx="8" ry="15" fill="${c}" transform="rotate(18 -30 14)"/><ellipse cx="30" cy="14" rx="8" ry="15" fill="${c}" transform="rotate(-18 30 14)"/>${v?bow(22,-24,"#d9534f"):""}<path d="M0 38 l0 13 M-7 36 l-4 11 M7 36 l4 11" stroke="#d9534f" stroke-width="3.5" stroke-linecap="round"/>`,
+lotuslantern:(c,v)=>`<line x1="0" y1="-50" x2="0" y2="-26" stroke="#c9b18c" stroke-width="3.5"/><path d="M0 -30 Q16 -12 12 12 Q6 24 0 24 Q-6 24 -12 12 Q-16 -12 0 -30Z" fill="${c}"/><path d="M-34 -14 Q-16 -8 -10 12 Q-24 22 -34 10 Q-40 -2 -34 -14Z M34 -14 Q16 -8 10 12 Q24 22 34 10 Q40 -2 34 -14Z" fill="${c}" opacity=".78"/><path d="M-44 12 Q-24 4 -12 20 Q-30 30 -44 22Z M44 12 Q24 4 12 20 Q30 30 44 22Z" fill="#5da85f"/><circle cy="-2" r="8" fill="#f7d154"/>${v?`<path d="M0 -44 l3 7 7 .8 -5.4 4.8 1.6 7 -6.2 -3.8 -6.2 3.8 1.6 -7 -5.4 -4.8 7 -.8Z" fill="#f7d154"/>`:""}<path d="M0 26 l0 14 M-8 24 l-4 12 M8 24 l4 12" stroke="#d9534f" stroke-width="3.5" stroke-linecap="round"/>`,
+riddle:(c,v)=>`<rect x="-46" y="-42" width="92" height="24" rx="5" fill="${c}"/><text y="-25" text-anchor="middle" font-size="17" font-weight="bold" fill="#f7d154" font-family="sans-serif">燈謎</text><rect x="-50" y="-16" width="100" height="8" rx="3" fill="#8a5a3b"/>${[-36,-18,0,18,36].map((x,i)=>`<rect x="${x-7}" y="-8" width="14" height="${i%2?40:48}" rx="2" fill="${i%2?"#fde8e8":"#fff8e8"}"/><circle cx="${x}" cy="4" r="3" fill="#b94a48"/><circle cx="${x}" cy="16" r="3" fill="#8a7a63"/>`).join("")}<rect x="-48" y="-16" width="7" height="62" fill="#8a5a3b"/><rect x="41" y="-16" width="7" height="62" fill="#8a5a3b"/>${v?`<circle cx="36" cy="42" r="9" fill="#d9534f"/><text x="36" y="47" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff" font-family="sans-serif">猜</text>`:""}`,
+tangyuan:(c,v)=>`<path d="M-40 -6 L40 -6 Q36 30 0 34 Q-36 30 -40 -6Z" fill="${c}"/><ellipse cy="-6" rx="40" ry="10" fill="#fff3da"/><circle cx="-20" cy="-9" r="10" fill="#ffffff"/><circle cx="0" cy="-13" r="11" fill="${v?"#f4a7c3":"#ffffff"}"/><circle cx="20" cy="-9" r="10" fill="#ffffff"/><circle cx="-9" cy="-4" r="8" fill="${v?"#ffffff":"#f4a7c3"}"/><circle cx="11" cy="-3" r="8" fill="#ffffff"/><path d="M24 -14 L44 -34" stroke="#c9b18c" stroke-width="6" stroke-linecap="round"/><ellipse cx="46" cy="-36" rx="8" ry="6" fill="#e8dcc2" transform="rotate(-40 46 -36)"/><path d="M-16 -28 Q-22 -38 -15 -46 M6 -30 Q0 -40 7 -48" stroke="#c9b18c" stroke-width="4" fill="none" stroke-linecap="round"/>${eye(-10,14)}${eye(10,14)}<path d="M-6 22 Q0 27 6 22" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cy="40" rx="24" ry="5" fill="rgba(0,0,0,.14)"/>`,
+fullmoon:(c,v)=>`<circle r="44" fill="${c}" opacity=".28"/><circle r="37" fill="${c}"/><circle cx="-14" cy="-10" r="7" fill="rgba(190,150,70,.35)"/><circle cx="16" cy="12" r="9" fill="rgba(190,150,70,.3)"/><circle cx="12" cy="-20" r="5" fill="rgba(190,150,70,.35)"/><circle cx="-20" cy="18" r="5" fill="rgba(190,150,70,.3)"/>${v?`<g fill="#a08c5a"><ellipse cx="2" cy="8" rx="13" ry="10"/><circle cx="14" cy="-2" r="8"/><ellipse cx="10" cy="-18" rx="4" ry="11" transform="rotate(-14 10 -18)"/><ellipse cx="19" cy="-17" rx="4" ry="11" transform="rotate(10 19 -17)"/></g>`:`${eye(-10,-4)}${eye(10,-4)}<path d="M-7 8 Q0 14 7 8" stroke="#8a6d2f" stroke-width="3.5" fill="none" stroke-linecap="round"/>`}`,
+dragonboat:(c,v)=>`<path d="M-118 18 Q-128 -16 -104 -30 Q-96 -6 -84 8Z" fill="#3f8f5f"/><path d="M-112 26 L104 26 L84 52 L-88 52Z" fill="${c}"/><path d="M-112 26 L104 26 L98 38 L-104 38Z" fill="#f2c14e"/>${[-80,-52,-24,4,32,60].map(x=>`<path d="M${x} 40 q7 9 14 0" stroke="rgba(255,255,255,.65)" stroke-width="4" fill="none"/>`).join("")}<path d="M96 26 Q118 12 116 -22 L132 -8 Q138 18 112 34Z" fill="#3f8f5f"/><path d="M104 -26 Q122 -44 140 -34 L128 -20 Q146 -18 142 -4 L118 2 Q102 -6 104 -26Z" fill="#4da368"/><path d="M112 -36 Q104 -54 90 -56 M126 -40 Q128 -58 142 -62" stroke="#f2c14e" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="122" cy="-22" r="8" fill="#fff"/><circle cx="124" cy="-22" r="4" fill="#33291f"/><path d="M128 -8 L144 -4 L130 4Z" fill="#d9534f"/><path d="M132 2 l3 9 M140 -2 l5 8" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M104 -14 Q88 -18 82 -30 M106 -4 Q90 0 84 10" stroke="#f7d154" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="84" cy="-2" r="13" fill="#f2c9a0"/><path d="M71 -8 A13 13 0 0 1 97 -8 L97 -13 A13 13 0 0 0 71 -13Z" fill="#33291f"/><path d="M72 12 Q84 2 96 12 L94 28 L74 28Z" fill="#d9534f"/><ellipse cx="62" cy="16" rx="17" ry="13" fill="#b94a48"/><ellipse cx="62" cy="10" rx="17" ry="7" fill="#fdf6e3"/><path d="M74 8 L88 -8 M52 6 L42 -10" stroke="#8a5a3b" stroke-width="4.5" stroke-linecap="round"/>${[[-64,"#4a90c2"],[-30,"#e8912d"],[4,"#5da85f"],[36,"#6b4fa1"]].map(p=>`<circle cx="${p[0]}" cy="0" r="12" fill="#f2c9a0"/><path d="M${p[0]-12} -5 A12 12 0 0 1 ${p[0]+12} -5 L${p[0]+12} -10 A12 12 0 0 0 ${p[0]-12} -10Z" fill="#33291f"/><path d="M${p[0]-12} 13 Q${p[0]} 4 ${p[0]+12} 13 L${p[0]+10} 28 L${p[0]-10} 28Z" fill="${p[1]}"/><path d="M${p[0]+8} 16 L${p[0]+22} 44" stroke="#8a5a3b" stroke-width="5" stroke-linecap="round"/><ellipse cx="${p[0]+25}" cy="50" rx="6" ry="11" fill="#c98f4e" transform="rotate(-24 ${p[0]+25} 50)"/>`).join("")}${v?`<rect x="-96" y="-58" width="5" height="52" fill="#8a5a3b"/><path d="M-91 -58 L-58 -48 L-91 -36Z" fill="#d9534f"/><circle cx="-78" cy="-47" r="5" fill="#f7d154"/>`:""}`,
+mugwort:(c,v)=>`<path d="M0 44 L0 6" stroke="#4e7a3e" stroke-width="6" stroke-linecap="round"/>${[[-22,-30],[-8,-44],[10,-46],[24,-30],[-30,-8],[30,-8],[0,-24]].map(p=>`<path d="M0 8 Q${p[0]} ${p[1]+16} ${p[0]} ${p[1]} Q${p[0]*0.35} ${p[1]+22} 0 8Z" fill="${c}"/>`).join("")}<rect x="-11" y="16" width="22" height="11" rx="4" fill="#d9534f"/><path d="M0 27 l-7 16 M0 27 l7 16" stroke="#d9534f" stroke-width="4" stroke-linecap="round"/>${v?`<path d="M16 22 L30 34 L22 48 L10 36Z" fill="#e8912d"/><circle cx="20" cy="36" r="4" fill="#f7d154"/>`:""}`,
+egg:(c,v)=>`<ellipse cy="42" rx="24" ry="6" fill="rgba(0,0,0,.16)"/><path d="M0 -42 Q26 -22 27 8 Q27 40 0 42 Q-27 40 -27 8 Q-26 -22 0 -42Z" fill="${c}"/><path d="M-16 -18 Q-21 2 -15 20" stroke="rgba(190,150,90,.45)" stroke-width="6" fill="none" stroke-linecap="round"/>${eye(-9,2)}${eye(9,2)}${cheek(-17,12)}${cheek(17,12)}<path d="M-6 12 Q0 17 6 12" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>${v?`<path d="M-14 -34 L-6 -26 L2 -34 L10 -26 L16 -32" stroke="#c9a86a" stroke-width="3.5" fill="none"/><path d="M0 -42 q-2 -12 -12 -14 M2 -42 q4 -12 14 -12" stroke="#e8912d" stroke-width="4.5" fill="none" stroke-linecap="round"/>`:""}`,
+sachet:(c,v)=>`<path d="M0 -44 Q-14 -30 0 -22 Q14 -30 0 -44Z" fill="none" stroke="#d9534f" stroke-width="4"/><circle cy="-20" r="6" fill="#f2c14e"/><path d="M-24 -12 Q0 -24 24 -12 Q34 18 16 34 Q0 44 -16 34 Q-34 18 -24 -12Z" fill="${c}"/><path d="M-24 -12 Q0 -2 24 -12" stroke="#f7d154" stroke-width="5" fill="none"/><circle cy="12" r="11" fill="none" stroke="#f7d154" stroke-width="3.5"/><text y="18" text-anchor="middle" font-size="15" font-weight="bold" fill="#f7d154" font-family="sans-serif">安</text><path d="M0 40 l0 14 M-8 38 l-5 12 M8 38 l5 12" stroke="#d9534f" stroke-width="4" stroke-linecap="round"/>${v?`<circle cx="0" cy="-34" r="7" fill="#5da85f"/>`:""}`,
+person:(c,v)=>`<path d="M-8 16 L-14 46 M8 16 L15 46" stroke="#3a4a63" stroke-width="11" stroke-linecap="round"/><ellipse cx="-16" cy="49" rx="9" ry="4.5" fill="#33291f"/><ellipse cx="17" cy="49" rx="9" ry="4.5" fill="#33291f"/><path d="M-17 -12 Q0 -20 17 -12 L14 20 Q0 26 -14 20Z" fill="${c}"/><path d="M-15 -6 Q-32 2 -36 -14 M15 -6 Q32 -16 34 -32" stroke="#f2c9a0" stroke-width="9" fill="none" stroke-linecap="round"/><circle cy="-30" r="16" fill="#f2c9a0"/><path d="M-16 -34 A16 16 0 0 1 16 -34 L16 -40 A16 15 0 0 0 -16 -40Z" fill="#33291f"/>${eye(-6,-29)}${eye(6,-29)}<path d="M-5 -20 Q0 -16 5 -20" stroke="#33291f" stroke-width="2.8" fill="none" stroke-linecap="round"/>${v?`<path d="M-19 -40 Q0 -54 19 -40 L24 -34 L-24 -34Z" fill="#f2c14e"/>`:""}`,
+hotpot:(c,v)=>`<path d="M-16 -30 Q-22 -42 -14 -50 M10 -32 Q4 -44 12 -52" stroke="#c9b18c" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M-44 -14 L44 -14 Q42 24 0 28 Q-42 24 -44 -14Z" fill="${c}"/><ellipse cy="-14" rx="44" ry="12" fill="#e8912d"/><path d="M0 -26 Q14 -14 0 -2 Q-14 -14 0 -26Z" fill="#d9534f"/><circle cx="-24" cy="-15" r="7" fill="#5da85f"/><circle cx="24" cy="-15" r="7" fill="#fdf6e3"/><circle cx="-12" cy="-19" r="5.5" fill="#f4a7a7"/><circle cx="13" cy="-9" r="5.5" fill="#f2c14e"/>${v?`<path d="M-32 -20 q10 -8 16 0 q-8 6 -16 0Z M18 -22 q10 -8 16 0 q-8 6 -16 0Z" fill="#f28c6a"/>`:""}<path d="M-44 -6 Q-58 0 -50 12 M44 -6 Q58 0 50 12" stroke="${c}" stroke-width="7" fill="none"/><rect x="-26" y="28" width="52" height="13" rx="5" fill="#4a4a55"/><path d="M-10 34 q5 -7 10 0 q5 -7 10 0" stroke="#e8912d" stroke-width="4" fill="none" stroke-linecap="round"/>${eye(-11,8)}${eye(11,8)}`,
+firework:(c,v)=>`<g stroke="${c}" stroke-width="5" stroke-linecap="round">${[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>`<line x1="0" y1="-14" x2="0" y2="-38" transform="rotate(${a})"/>`).join("")}</g><g fill="#f7d154">${[15,75,135,195,255,315].map(a=>`<circle cx="0" cy="-44" r="4.5" transform="rotate(${a})"/>`).join("")}</g><circle r="7" fill="#fff"/>${v?`<g fill="${c}">${[0,60,120,180,240,300].map(a=>`<circle cx="0" cy="-24" r="4" transform="rotate(${a})"/>`).join("")}</g>`:""}`,
+bridge:(c,v)=>`<path d="M-78 26 Q0 -34 78 26 L66 38 Q0 -14 -66 38Z" fill="${c}"/><path d="M-72 16 Q0 -42 72 16" stroke="#8a5a3b" stroke-width="6" fill="none"/>${[-56,-34,-12,12,34,56].map(x=>`<line x1="${x}" y1="${-Math.round(30*(1-(x/78)**2))+2}" x2="${x}" y2="${-Math.round(30*(1-(x/78)**2))+22}" stroke="#8a5a3b" stroke-width="5"/>`).join("")}<rect x="-58" y="34" width="12" height="26" fill="#8a7a63"/><rect x="46" y="34" width="12" height="26" fill="#8a7a63"/>${v?`<g><ellipse cx="-26" cy="-34" rx="13" ry="8" fill="#3a4a63"/><circle cx="-14" cy="-40" r="6" fill="#3a4a63"/><path d="M-38 -32 L-52 -26 L-37 -24Z" fill="#3a4a63"/><ellipse cx="28" cy="-36" rx="13" ry="8" fill="#4a5a73"/><circle cx="40" cy="-42" r="6" fill="#4a5a73"/><path d="M16 -34 L2 -28 L17 -26Z" fill="#4a5a73"/></g>`:""}`,
+altar:(c,v)=>`<rect x="-58" y="2" width="116" height="44" rx="4" fill="${c}"/><rect x="-58" y="2" width="116" height="12" fill="#f2c14e"/><text y="36" text-anchor="middle" font-size="17" font-weight="bold" fill="#f7d154" font-family="sans-serif">平安</text><rect x="-64" y="-6" width="128" height="10" rx="4" fill="#8a5a3b"/><path d="M-16 -8 L16 -8 L11 -26 L-11 -26Z" fill="#b07a45"/><path d="M-6 -26 L-6 -42 M0 -26 L0 -46 M6 -26 L6 -42" stroke="#d9534f" stroke-width="3.5" stroke-linecap="round"/><circle cx="-6" cy="-44" r="3" fill="#e8912d"/><circle cy="-48" r="3" fill="#e8912d"/><circle cx="6" cy="-44" r="3" fill="#e8912d"/><path d="M0 -52 Q-6 -62 2 -70" stroke="#c9c9c9" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="-40" cy="-16" r="10" fill="#e8912d"/><circle cx="-28" cy="-12" r="9" fill="#d9534f"/><circle cx="40" cy="-16" r="10" fill="#a8c256"/><circle cx="28" cy="-12" r="9" fill="#f2c14e"/>${v?`<rect x="-52" y="-30" width="7" height="22" fill="#d9534f"/><rect x="45" y="-30" width="7" height="22" fill="#d9534f"/><ellipse cx="-48" cy="-35" rx="4.5" ry="7" fill="#f7d154"/><ellipse cx="48" cy="-35" rx="4.5" ry="7" fill="#f7d154"/>`:""}`,
+tower:(c,v)=>`<path d="M0 -86 L5 -58 L-5 -58Z" fill="${c}"/>${[0,1,2,3].map(i=>`<path d="M${-17-i*3} ${-56+i*30} L${17+i*3} ${-56+i*30} L${13+i*3} ${-30+i*30} L${-13-i*3} ${-30+i*30}Z" fill="${c}" opacity="${1-i*0.09}"/>`).join("")}<rect x="-30" y="62" width="60" height="10" rx="3" fill="#3a4a63"/>${[-42,-14,16,44].map(y=>[-9,0,9].map(x=>`<rect x="${x-3}" y="${y}" width="6" height="9" fill="${v?"#f7d154":"#bfe3f2"}"/>`).join("")).join("")}`,
+waterlantern:(c,v)=>`<ellipse cy="30" rx="34" ry="7" fill="rgba(255,255,255,.3)"/><path d="M-36 14 Q-18 2 -8 18 Q-24 28 -36 22Z M36 14 Q18 2 8 18 Q24 28 36 22Z" fill="#5da85f"/><path d="M0 -22 Q15 -6 11 14 Q5 24 0 24 Q-5 24 -11 14 Q-15 -6 0 -22Z" fill="${c}"/><path d="M-26 -6 Q-12 0 -8 16 Q-22 22 -28 10Z M26 -6 Q12 0 8 16 Q22 22 28 10Z" fill="${c}" opacity=".78"/><ellipse cy="2" rx="7" ry="10" fill="#f7d154"/>${v?`<circle cx="0" cy="-30" r="5" fill="#f7d154"/><circle cx="-18" cy="-20" r="3.5" fill="#fff"/><circle cx="18" cy="-20" r="3.5" fill="#fff"/>`:""}`,
+roll:(c,v)=>`<rect x="-42" y="-16" width="84" height="34" rx="17" fill="${c}"/><ellipse cx="-42" cy="1" rx="10" ry="17" fill="#fdf6e3"/><circle cx="-44" cy="-6" r="4.5" fill="#5da85f"/><circle cx="-40" cy="6" r="4.5" fill="#e8912d"/><circle cx="-46" cy="2" r="3.5" fill="#d9534f"/><path d="M-20 -14 Q-12 0 -20 16 M6 -16 Q14 0 6 18 M30 -13 Q36 0 30 15" stroke="rgba(190,150,90,.5)" stroke-width="4.5" fill="none"/>${v?`<path d="M18 -16 q4 -14 16 -16 q0 14 -16 16Z M4 -17 q-2 -14 -14 -18 q-2 14 14 18Z" fill="#5da85f"/>`:""}${eye(16,0)}${eye(32,0)}`,
+rocket:(c,v)=>`<path d="M0 -50 Q28 -22 24 18 L-24 18 Q-28 -22 0 -50Z" fill="#f4f1ea"/><circle cy="-14" r="12" fill="#bfe3f2"/><circle cy="-14" r="12" fill="none" stroke="${c}" stroke-width="5"/><path d="M-24 4 Q-44 22 -40 42 L-22 30Z M24 4 Q44 22 40 42 L22 30Z" fill="${c}"/><path d="M-12 20 Q0 52 12 20 Q0 30 -12 20Z" fill="#e8912d"/><path d="M-6 24 Q0 42 6 24Z" fill="#f7d154"/>`,
+bookshelf:(c,v)=>`<rect x="-56" y="-56" width="112" height="112" rx="6" fill="${c}"/><rect x="-47" y="-47" width="94" height="94" fill="#fdf6e3"/>${[-44,-12,20].map((y,r)=>[-43,-25,-7,11,29].map((x,i)=>`<rect x="${x}" y="${y+(i%2)*3}" width="14" height="${27-(i%2)*3}" rx="2" fill="${["#d9534f","#4a90c2","#5da85f","#e8912d","#6b4fa1"][(i+r)%5]}"/>`).join("")).join("")}<rect x="-47" y="-17" width="94" height="6" fill="${c}"/><rect x="-47" y="15" width="94" height="6" fill="${c}"/>${v?`<path d="M0 -56 Q-16 -74 -28 -70 Q-22 -56 -4 -54 M0 -56 Q4 -76 20 -78 Q22 -60 4 -54" fill="#5da85f"/><path d="M-12 -56 L12 -56 L8 -44 L-8 -44Z" fill="#d97b6a"/>`:""}`,
+globe:(c,v)=>`<circle cy="-12" r="34" fill="${c}"/><path d="M-30 -28 Q-14 -38 -8 -24 Q-20 -14 -32 -18Z M6 -34 Q24 -30 22 -16 Q10 -12 4 -22Z M-16 6 Q0 -2 8 10 Q-4 22 -18 16Z M20 2 Q32 8 26 20 Q14 18 16 6Z" fill="#5da85f"/><path d="M-34 -12 Q0 -2 34 -12 M0 -46 Q-16 -12 0 22 M0 -46 Q16 -12 0 22" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/><path d="M-26 30 Q0 44 26 30" stroke="#8a5a3b" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="-4" y="34" width="8" height="12" fill="#8a5a3b"/><ellipse cy="48" rx="22" ry="5" fill="#8a5a3b"/>${v?`<path d="M28 -44 l3 7 7 .8 -5.4 4.8 1.6 7 -6.2 -3.8 -6.2 3.8 1.6 -7 -5.4 -4.8 7 -.8Z" fill="#f7d154"/>`:""}`,
+nightSign:(c,v)=>`<rect x="-6" y="22" width="12" height="30" fill="#8a5a3b"/><rect x="-72" y="-28" width="144" height="54" rx="12" fill="${c}"/><rect x="-63" y="-19" width="126" height="36" rx="8" fill="#3a2a3e"/><text y="9" text-anchor="middle" font-size="30" font-weight="bold" fill="#f7d154" font-family="sans-serif">夜市</text>${[-56,-28,0,28,56].map(x=>`<circle cx="${x}" cy="-28" r="5" fill="#f7d154"/>`).join("")}${v?`<path d="M-84 -6 l3.5 8 8.5 1 -6.2 5.8 1.7 8.4 -7.5 -4.2 -7.5 4.2 1.7 -8.4 -6.2 -5.8 8.5 -1Z M84 -6 l3.5 8 8.5 1 -6.2 5.8 1.7 8.4 -7.5 -4.2 -7.5 4.2 1.7 -8.4 -6.2 -5.8 8.5 -1Z" fill="#e06a9b"/>`:""}`,
+stationSign:(c,v)=>`<rect x="-58" y="20" width="10" height="34" fill="#5a6a7a"/><rect x="48" y="20" width="10" height="34" fill="#5a6a7a"/><rect x="-78" y="-28" width="156" height="52" rx="9" fill="${c}"/><rect x="-69" y="-19" width="138" height="34" rx="6" fill="#ffffff"/><text y="7" text-anchor="middle" font-size="29" font-weight="bold" fill="#2f5d8a" font-family="sans-serif">火車站</text>${v?`<circle cx="-58" cy="-2" r="10" fill="#f7d154"/><path d="M-58 -2 L-58 -9 M-58 -2 L-52 1" stroke="#33291f" stroke-width="2.6" stroke-linecap="round"/><circle cx="58" cy="-2" r="10" fill="#d9534f"/><path d="M52 -2 L64 -2" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`:""}`,
+shopSign:(c,v)=>`<rect x="-88" y="-26" width="176" height="52" rx="10" fill="${c}"/><rect x="-88" y="12" width="176" height="14" fill="#f2c14e"/><text y="6" text-anchor="middle" font-size="30" font-weight="bold" fill="#ffffff" font-family="sans-serif">便利商店</text>${v?`<path d="M-70 -38 l3.5 8 8.5 1 -6.2 5.8 1.7 8.4 -7.5 -4.2 -7.5 4.2 1.7 -8.4 -6.2 -5.8 8.5 -1Z M70 -38 l3.5 8 8.5 1 -6.2 5.8 1.7 8.4 -7.5 -4.2 -7.5 4.2 1.7 -8.4 -6.2 -5.8 8.5 -1Z" fill="#f7d154"/>`:""}`,
+stringLights:(c,v)=>`<path d="M-84 -18 Q0 34 84 -18" stroke="#5a4a3a" stroke-width="3.5" fill="none"/>${[[-72,-8],[-48,4],[-24,11],[0,13],[24,11],[48,4],[72,-8]].map((p,i)=>`<line x1="${p[0]}" y1="${p[1]}" x2="${p[0]}" y2="${p[1]+9}" stroke="#5a4a3a" stroke-width="3"/><circle cx="${p[0]}" cy="${p[1]+17}" r="8" fill="${i%2?"#f7d154":c}"/>`).join("")}${v?`<path d="M0 34 l4 9 10 1 -7.5 6.5 2.2 9.5 -8.7 -5 -8.7 5 2.2 -9.5 -7.5 -6.5 10 -1Z" fill="#e06a9b"/>`:""}`,
+skewer:(c,v)=>`<path d="M-30 48 L26 -44" stroke="#c9a86a" stroke-width="5" stroke-linecap="round"/>${[[18,-30],[8,-12],[-2,6],[-12,24]].map((p,i)=>`<rect x="${p[0]-14}" y="${p[1]-11}" width="28" height="22" rx="8" fill="${i%2?"#5da85f":c}" transform="rotate(-38 ${p[0]} ${p[1]})"/>`).join("")}${v?`<path d="M24 -38 Q4 -18 -16 16" stroke="#f7d154" stroke-width="4" fill="none" stroke-linecap="round"/>`:""}`,
+bubbleTea:(c,v)=>`<path d="M8 -34 L24 -54" stroke="#e06a9b" stroke-width="9" stroke-linecap="round"/><path d="M-27 -28 L27 -28 L21 40 Q0 48 -21 40Z" fill="${c}"/><rect x="-29" y="-36" width="58" height="10" rx="5" fill="#ffffff"/><g fill="#33291f"><circle cx="-14" cy="32" r="6"/><circle cx="0" cy="36" r="6"/><circle cx="14" cy="32" r="6"/><circle cx="-7" cy="24" r="5"/><circle cx="8" cy="24" r="5"/></g>${eye(-9,-8)}${eye(9,-8)}<path d="M-6 2 Q0 7 6 2" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>${v?`<path d="M0 16 C-12 6 -20 12 -14 20 Q-8 27 0 30 Q8 27 14 20 Q20 12 12 6Z" fill="#e06a9b" transform="translate(0 -6) scale(.8)"/>`:""}`,
+corn:(c,v)=>`<path d="M0 34 L0 50" stroke="#c9a86a" stroke-width="6" stroke-linecap="round"/><ellipse cy="-4" rx="21" ry="40" fill="${c}"/>${[-30,-14,2,18].map(y=>[-11,0,11].map(x=>`<circle cx="${x}" cy="${y}" r="4.5" fill="rgba(255,255,255,.55)"/>`).join("")).join("")}<path d="M-18 18 Q-40 34 -34 52 Q-16 44 -12 26Z M18 18 Q40 34 34 52 Q16 44 12 26Z" fill="#5da85f"/>${eye(-7,-8)}${eye(7,-8)}${v?`<rect x="-13" y="-46" width="26" height="13" rx="4" fill="#f7d154" transform="rotate(-8)"/>`:""}`,
+train:(c,v)=>`<path d="M-30 -52 L-8 -70 L14 -52 M-8 -70 L-8 -50" stroke="#4a4a55" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="-142" y="-48" width="284" height="76" rx="16" fill="${c}"/><rect x="-142" y="-48" width="284" height="16" rx="8" fill="#ffffff" opacity=".85"/>${[-118,-76,-34,8,50].map(x=>`<rect x="${x}" y="-24" width="32" height="30" rx="6" fill="#cfeaf7"/>`).join("")}<rect x="96" y="-24" width="34" height="52" rx="6" fill="rgba(0,0,0,.18)"/><rect x="103" y="-18" width="20" height="24" rx="4" fill="#cfeaf7"/><rect x="-142" y="14" width="284" height="14" fill="#f2c14e"/><circle cx="132" cy="2" r="7" fill="#f7d154"/>${[-104,-58,58,104].map(x=>`<circle cx="${x}" cy="40" r="15" fill="#3a3a44"/><circle cx="${x}" cy="40" r="6" fill="#d9d9d9"/>`).join("")}<rect x="-150" y="52" width="300" height="7" rx="3" fill="#8a7a63"/>${v?`<rect x="-96" y="-78" width="5" height="32" fill="#8a5a3b"/><path d="M-91 -78 L-58 -70 L-91 -60Z" fill="#d9534f"/><circle cx="-78" cy="-69" r="4.5" fill="#f7d154"/>`:""}`,
+suitcase:(c,v)=>`<path d="M-14 -34 L-14 -44 Q0 -52 14 -44 L14 -34" stroke="#5a4a3a" stroke-width="6" fill="none"/><rect x="-36" y="-34" width="72" height="76" rx="11" fill="${c}"/><rect x="-36" y="-8" width="72" height="11" fill="rgba(255,255,255,.55)"/><rect x="-8" y="-34" width="16" height="76" fill="rgba(0,0,0,.14)"/><circle cx="-24" cy="48" r="7" fill="#3a3a44"/><circle cx="24" cy="48" r="7" fill="#3a3a44"/>${v?`<path d="M18 -24 l3 7 7 .8 -5.4 4.8 1.6 7 -6.2 -3.8 -6.2 3.8 1.6 -7 -5.4 -4.8 7 -.8Z" fill="#f7d154"/><circle cx="-20" cy="22" r="8" fill="#e06a9b"/>`:""}`,
+shelf:(c,v)=>`<rect x="-54" y="-60" width="108" height="120" rx="8" fill="${c}"/><rect x="-45" y="-51" width="90" height="102" rx="5" fill="#eaf6fd"/>${[-46,-12,22].map((y,r)=>[-36,-18,0,18].map((x,i)=>`<rect x="${x}" y="${y+8}" width="13" height="22" rx="4" fill="${["#d9534f","#e8912d","#5da85f","#4a90c2"][(i+r)%4]}"/><rect x="${x+3}" y="${y+2}" width="7" height="8" fill="#8a7a63"/>`).join("")).join("")}<rect x="-45" y="-16" width="90" height="5" fill="${c}"/><rect x="-45" y="18" width="90" height="5" fill="${c}"/><rect x="-45" y="46" width="90" height="5" fill="${c}"/>${v?`<circle cy="-68" r="10" fill="#f7d154"/><text y="-63" text-anchor="middle" font-size="13" font-weight="bold" fill="#b94a48" font-family="sans-serif">冰</text>`:""}`,
+onigiri:(c,v)=>`<path d="M0 -42 Q34 -12 38 30 Q0 44 -38 30 Q-34 -12 0 -42Z" fill="#ffffff"/><path d="M-38 30 Q-30 2 -16 -16 L16 -16 Q30 2 38 30 Q0 44 -38 30Z" fill="${c}"/>${eye(-9,-24)}${eye(9,-24)}<path d="M-5 -15 Q0 -11 5 -15" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>${cheek(-18,-16)}${cheek(18,-16)}${v?`<circle cx="0" cy="12" r="9" fill="#d9534f"/><circle cx="-3" cy="9" r="3" fill="#fff" opacity=".7"/>`:""}`,
+bento:(c,v)=>`<path d="M18 -30 L46 -52 M28 -24 L54 -42" stroke="#c9a86a" stroke-width="5" stroke-linecap="round"/><rect x="-46" y="-24" width="92" height="62" rx="10" fill="${c}"/><rect x="-38" y="-16" width="76" height="46" rx="7" fill="#fdf6e3"/><ellipse cx="-18" cy="6" rx="17" ry="15" fill="#ffffff"/><circle cx="-18" cy="4" r="5" fill="#d9534f"/><circle cx="14" cy="-4" r="10" fill="#f2c14e"/><circle cx="14" cy="-4" r="4.5" fill="#e8912d"/><path d="M4 16 Q18 6 32 16 Q18 26 4 16Z" fill="#5da85f"/><circle cx="30" cy="2" r="7" fill="#e8912d"/>${v?`<path d="M-34 -34 l3 7 7 .8 -5.4 4.8 1.6 7 -6.2 -3.8 -6.2 3.8 1.6 -7 -5.4 -4.8 7 -.8Z" fill="#f7d154"/>`:""}`,
+barn:(c,v)=>`<rect x="52" y="-34" width="34" height="92" rx="8" fill="#c9d4de"/><path d="M52 -34 A17 17 0 0 1 86 -34Z" fill="#8fa3b8"/><rect x="-72" y="-6" width="128" height="64" fill="${c}"/><path d="M-84 -4 L-8 -62 L68 -4Z" fill="#8a3b2e"/><path d="M-62 -4 L-8 -46 L46 -4Z" fill="${c}"/><rect x="-24" y="-38" width="32" height="26" rx="4" fill="#fdf6e3"/><path d="M-24 -38 L8 -12 M8 -38 L-24 -12" stroke="#8a3b2e" stroke-width="4"/><rect x="-34" y="8" width="52" height="50" fill="#7a2a20"/><path d="M-34 8 L18 58 M18 8 L-34 58" stroke="#fdf6e3" stroke-width="5"/><rect x="-62" y="14" width="20" height="20" fill="#bfe3f2"/><rect x="28" y="14" width="20" height="20" fill="#bfe3f2"/>${v?`<rect x="-10" y="-84" width="4" height="24" fill="#5a4a3a"/><path d="M-6 -84 L24 -76 L-6 -67Z" fill="#f2c14e"/>`:""}`,
+cow:(c,v)=>`<path d="M-52 -6 Q-66 14 -58 34" stroke="${c}" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="-58" cy="38" r="7" fill="#4a4a55"/><ellipse cx="-8" cy="2" rx="52" ry="34" fill="${c}"/><path d="M-38 -24 Q-16 -34 -8 -16 Q-24 -4 -40 -12Z M16 8 Q34 0 38 18 Q20 28 10 18Z" fill="#4a4a55"/><rect x="-42" y="26" width="13" height="26" rx="5" fill="${c}"/><rect x="18" y="26" width="13" height="26" rx="5" fill="${c}"/><ellipse cx="-36" cy="54" rx="10" ry="5" fill="#4a4a55"/><ellipse cx="24" cy="54" rx="10" ry="5" fill="#4a4a55"/><ellipse cx="-6" cy="34" rx="16" ry="10" fill="#f4a7c3"/><circle cx="52" cy="-16" r="27" fill="${c}"/><ellipse cx="28" cy="-30" rx="13" ry="8" fill="${c}" transform="rotate(-24 28 -30)"/><ellipse cx="76" cy="-30" rx="13" ry="8" fill="${c}" transform="rotate(24 76 -30)"/><path d="M36 -40 Q30 -54 18 -54 M68 -40 Q74 -54 86 -54" stroke="#e8dcc2" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="52" cy="-2" rx="18" ry="13" fill="#f4c3d4"/>${eye(42,-22)}${eye(62,-22)}<circle cx="45" cy="-3" r="3.4" fill="#33291f"/><circle cx="59" cy="-3" r="3.4" fill="#33291f"/>${v?`<path d="M30 -42 Q52 -54 74 -42 L78 -34 L26 -34Z" fill="#f2c14e"/><circle cx="52" cy="22" r="8" fill="#f2c14e"/>`:""}`,
+pig:(c,v)=>`<path d="M-52 -4 q-16 -4 -12 -18 q12 -2 12 10" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="-6" cy="4" rx="50" ry="33" fill="${c}"/><rect x="-38" y="28" width="13" height="24" rx="5" fill="${c}"/><rect x="16" y="28" width="13" height="24" rx="5" fill="${c}"/><circle cx="48" cy="-12" r="28" fill="${c}"/><path d="M28 -34 L22 -52 L42 -42Z M66 -36 L74 -52 L80 -34Z" fill="${c}"/><path d="M30 -38 L27 -47 L38 -41Z M68 -39 L72 -47 L76 -37Z" fill="#f28bb4"/><ellipse cx="56" cy="-2" rx="15" ry="11" fill="#f28bb4"/><circle cx="51" cy="-2" r="3.2" fill="#33291f"/><circle cx="61" cy="-2" r="3.2" fill="#33291f"/>${eye(40,-20)}${cheek(30,-6)}${v?bow(66,-40,"#d9534f"):""}`,
+chicken:(c,v)=>`<path d="M-30 -8 Q-52 -30 -44 -48 Q-28 -38 -24 -22 Q-38 -44 -26 -56 Q-12 -40 -16 -20Z" fill="#e8912d"/><ellipse cx="0" cy="8" rx="38" ry="30" fill="${c}"/><path d="M-18 -2 Q2 -16 16 2 Q2 22 -20 14Z" fill="rgba(0,0,0,.10)"/><circle cx="34" cy="-22" r="19" fill="${c}"/><circle cx="26" cy="-42" r="8" fill="#d9534f"/><circle cx="38" cy="-46" r="9" fill="#d9534f"/><circle cx="48" cy="-40" r="7" fill="#d9534f"/><path d="M50 -24 L68 -17 L50 -9Z" fill="#e8912d"/><path d="M44 -6 Q50 6 42 12 Q36 2 40 -6Z" fill="#d9534f"/>${eye(38,-26)}<path d="M-10 36 L-10 50 M14 36 L14 50 M-18 52 L-2 52 M6 52 L22 52" stroke="#e8912d" stroke-width="4.5" stroke-linecap="round"/>${v?`<ellipse cx="-34" cy="42" rx="13" ry="16" fill="#fdf3da"/><path d="M-40 32 Q-34 38 -28 32" stroke="#c9a86a" stroke-width="3" fill="none"/>`:""}`,
+tractor:(c,v)=>`<rect x="18" y="-46" width="44" height="52" rx="8" fill="${c}"/><rect x="26" y="-38" width="28" height="28" rx="5" fill="#cfeaf7"/><path d="M-58 8 L18 8 L18 -18 L-34 -18 Q-54 -16 -58 8Z" fill="${c}"/><rect x="-52" y="-36" width="9" height="24" fill="#4a4a55"/><circle cx="-48" cy="-42" r="7" fill="#cfd8e3"/><circle cx="-38" cy="30" r="17" fill="#3a3a44"/><circle cx="-38" cy="30" r="7" fill="#f2c14e"/><circle cx="38" cy="22" r="27" fill="#3a3a44"/><circle cx="38" cy="22" r="12" fill="#f2c14e"/><circle cx="-56" cy="-4" r="6" fill="#f7d154"/>${eye(38,-24)}${v?`<rect x="58" y="-62" width="4" height="22" fill="#8a5a3b"/><path d="M62 -62 L88 -55 L62 -47Z" fill="#d9534f"/>`:""}`,
+fence:(c,v)=>`<g fill="${c}">${[-64,-32,0,32,64].map(x=>`<path d="M${x-9} 34 L${x-9} -26 L${x} -38 L${x+9} -26 L${x+9} 34Z"/>`).join("")}</g><rect x="-78" y="-14" width="156" height="11" rx="4" fill="${c}" opacity=".82"/><rect x="-78" y="12" width="156" height="11" rx="4" fill="${c}" opacity=".82"/>${v?`<circle cx="0" cy="-44" r="9" fill="#e06a9b"/><circle cx="0" cy="-44" r="4" fill="#f7d154"/><circle cx="-64" cy="-42" r="7" fill="#f2c14e"/><circle cx="64" cy="-42" r="7" fill="#d9534f"/>`:""}`,
+tent:(c,v)=>`<path d="M0 -52 L66 42 L-66 42Z" fill="${c}"/><path d="M0 -52 L66 42 L18 42 Q6 -6 0 -52Z" fill="rgba(255,255,255,.28)"/><path d="M0 -14 L30 42 L-30 42Z" fill="#3a2f4a"/><path d="M0 -14 L30 42 L4 42 Q-2 8 0 -14Z" fill="#5a4670"/><rect x="-2.5" y="-72" width="5" height="22" fill="#8a5a3b"/><path d="M2 -72 L30 -65 L2 -57Z" fill="#f2c14e"/><path d="M-66 42 L-84 54 M66 42 L84 54" stroke="#8a7a63" stroke-width="4" stroke-linecap="round"/>${v?`<circle cx="-34" cy="8" r="11" fill="#f7d154"/><path d="M-34 -3 L-34 19 M-45 8 L-23 8" stroke="#c98f4e" stroke-width="3.5"/>`:""}`,
+campfire:(c,v)=>`<g fill="#9a8f7d"><ellipse cx="-34" cy="34" rx="15" ry="10"/><ellipse cx="0" cy="40" rx="17" ry="10"/><ellipse cx="34" cy="34" rx="15" ry="10"/></g><path d="M-34 30 L30 14 M34 30 L-28 12" stroke="#8a5a3b" stroke-width="11" stroke-linecap="round"/><path d="M0 -52 Q30 -18 22 12 Q14 32 0 32 Q-16 32 -23 10 Q-30 -20 0 -52Z" fill="${c}"/><path d="M0 -28 Q17 -8 12 12 Q6 24 0 24 Q-8 24 -12 10 Q-15 -10 0 -28Z" fill="#f7d154"/>${eye(-6,2)}${eye(7,2)}${v?`<g fill="#f7d154"><circle cx="-30" cy="-34" r="4.5"/><circle cx="28" cy="-42" r="4"/><circle cx="6" cy="-62" r="4.5"/></g>`:""}`,
+backpack:(c,v)=>`<path d="M-16 -40 Q0 -54 16 -40" stroke="#5a4a3a" stroke-width="7" fill="none"/><rect x="-34" y="-42" width="68" height="88" rx="22" fill="${c}"/><path d="M-34 -14 Q0 -28 34 -14 L34 2 Q0 -10 -34 2Z" fill="rgba(0,0,0,.16)"/><rect x="-20" y="12" width="40" height="30" rx="10" fill="rgba(255,255,255,.75)"/><rect x="34" y="-2" width="13" height="34" rx="6" fill="#4a90c2"/><rect x="37" y="-10" width="7" height="10" fill="#8a7a63"/>${eye(-9,-24)}${eye(9,-24)}${v?`<path d="M0 18 l3.5 8 8.5 1 -6.2 5.8 1.7 8.4 -7.5 -4.2 -7.5 4.2 1.7 -8.4 -6.2 -5.8 8.5 -1Z" fill="#f7d154"/>`:""}`,
+guitar:(c,v)=>`<path d="M8 -8 L52 -52" stroke="#8a5a3b" stroke-width="13" stroke-linecap="round"/><rect x="44" y="-66" width="22" height="16" rx="5" fill="#5a3a22" transform="rotate(-45 55 -58)"/><circle cx="-16" cy="22" r="30" fill="${c}"/><circle cx="4" cy="-2" r="23" fill="${c}"/><circle cx="-6" cy="10" r="11" fill="#3a2a1c"/><path d="M-2 2 L44 -44 M3 7 L49 -39" stroke="#e8dcc2" stroke-width="2.4"/>${eye(-22,30)}${eye(-8,36)}${v?`<path d="M-34 -6 l3 7 7 .8 -5.4 4.8 1.6 7 -6.2 -3.8 -6.2 3.8 1.6 -7 -5.4 -4.8 7 -.8Z" fill="#f7d154"/>`:""}`,
+panda:(c,v)=>`<circle cx="-27" cy="-34" r="15" fill="#33333d"/><circle cx="27" cy="-34" r="15" fill="#33333d"/><ellipse cy="30" rx="32" ry="22" fill="${c}"/><ellipse cy="32" rx="19" ry="14" fill="#f2f2f2"/><path d="M-30 16 Q-48 28 -42 44 M30 16 Q48 28 42 44" stroke="#33333d" stroke-width="14" fill="none" stroke-linecap="round"/><ellipse cx="-20" cy="50" rx="13" ry="7" fill="#33333d"/><ellipse cx="20" cy="50" rx="13" ry="7" fill="#33333d"/><circle cy="-12" r="34" fill="${c}"/><ellipse cx="-14" cy="-16" rx="9" ry="13" fill="#33333d" transform="rotate(-18 -14 -16)"/><ellipse cx="14" cy="-16" rx="9" ry="13" fill="#33333d" transform="rotate(18 14 -16)"/><circle cx="-13" cy="-17" r="3.6" fill="#fff"/><circle cx="13" cy="-17" r="3.6" fill="#fff"/><ellipse cy="-4" rx="6.5" ry="4.6" fill="#33333d"/><path d="M0 1 L0 6 M0 6 Q-6 11 -11 8 M0 6 Q6 11 11 8" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>${v?bow(26,-42,"#e06a9b"):""}`,
+bamboo:(c,v)=>`${[[-26,54],[-2,66],[24,50]].map(p=>`<rect x="${p[0]-7}" y="${-p[1]}" width="14" height="${p[1]+44}" rx="7" fill="${c}"/><path d="M${p[0]-7} ${-p[1]+28} L${p[0]+7} ${-p[1]+28} M${p[0]-7} ${-p[1]+58} L${p[0]+7} ${-p[1]+58}" stroke="rgba(0,0,0,.18)" stroke-width="4"/>`).join("")}<path d="M-26 -52 Q-52 -66 -58 -48 Q-40 -38 -26 -46 M-2 -64 Q16 -84 30 -74 Q18 -56 0 -58 M24 -48 Q48 -56 52 -38 Q34 -32 24 -42 M-2 -34 Q-28 -42 -34 -26 Q-16 -20 -2 -28" fill="#5da85f"/>${v?`<path d="M38 44 Q34 18 48 4 Q58 24 50 44Z" fill="#a8c256"/><path d="M40 30 Q46 26 52 30" stroke="#7a9a3e" stroke-width="3.5" fill="none"/>`:""}`,
+dino:(c,v)=>`<path d="M-44 6 Q-78 16 -84 42 Q-56 38 -38 26Z" fill="${c}"/><ellipse cx="-6" cy="14" rx="48" ry="32" fill="${c}"/><ellipse cx="-2" cy="24" rx="30" ry="18" fill="#fdf6e3"/><path d="M28 2 Q34 -38 52 -52 L70 -38 Q52 -22 48 8Z" fill="${c}"/><ellipse cx="62" cy="-46" rx="19" ry="14" fill="${c}"/>${eye(66,-50)}<circle cx="76" cy="-42" r="2.8" fill="#33291f"/><path d="M66 -34 Q74 -30 80 -36" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M44 -34 l7 -12 6 13 M30 -12 l8 -11 5 13 M12 -14 l8 -10 4 12" fill="#f2c14e"/><rect x="-38" y="36" width="16" height="22" rx="6" fill="${c}"/><rect x="14" y="36" width="16" height="22" rx="6" fill="${c}"/>${v?`<circle cx="-24" cy="0" r="8" fill="#ffffff" opacity=".75"/><circle cx="6" cy="-8" r="6" fill="#ffffff" opacity=".75"/><circle cx="-40" cy="18" r="6" fill="#ffffff" opacity=".75"/>`:""}`,
+dino2:(c,v)=>`<path d="M-48 8 Q-74 18 -78 38 Q-54 34 -40 24Z" fill="${c}"/><ellipse cx="-8" cy="14" rx="46" ry="30" fill="${c}"/><ellipse cx="-4" cy="24" rx="28" ry="17" fill="#fdf6e3"/><circle cx="44" cy="-14" r="30" fill="${c}" opacity=".82"/><circle cx="52" cy="-8" r="23" fill="${c}"/><path d="M52 -44 L58 -62 L64 -44 M34 -30 L24 -44 L40 -40 M72 -28 L84 -40 L78 -22" fill="#fdf6e3"/>${eye(58,-14)}<ellipse cx="70" cy="2" rx="11" ry="8" fill="#fdf6e3"/><circle cx="73" cy="1" r="2.8" fill="#33291f"/><path d="M-30 -12 l7 -11 6 12 M-8 -16 l7 -11 6 12" fill="#f2c14e"/><rect x="-38" y="36" width="16" height="22" rx="6" fill="${c}"/><rect x="12" y="36" width="16" height="22" rx="6" fill="${c}"/>${v?`<circle cx="-26" cy="2" r="8" fill="#ffffff" opacity=".75"/><circle cx="2" cy="-6" r="6" fill="#ffffff" opacity=".75"/>`:""}`,
+volcano:(c,v)=>`<path d="M-64 48 L-24 -34 L24 -34 L64 48Z" fill="${c}"/><path d="M-24 -34 L24 -34 L16 -16 Q0 -24 -16 -16Z" fill="#d9534f"/><path d="M-8 -22 Q-14 4 -6 30 L6 30 Q12 2 6 -22 Q0 -14 -8 -22Z" fill="#e8912d"/><path d="M-40 48 L-24 -2 M40 48 L26 0" stroke="rgba(0,0,0,.16)" stroke-width="6" stroke-linecap="round"/><g fill="#e8eef4"><circle cx="-16" cy="-50" r="13"/><circle cx="4" cy="-60" r="16"/><circle cx="24" cy="-48" r="12"/></g>${eye(-24,28)}${eye(24,28)}${v?`<g fill="#f7d154"><circle cx="-38" cy="-44" r="5"/><circle cx="40" cy="-52" r="5"/><circle cx="2" cy="-84" r="5.5"/></g><path d="M-30 -34 Q-44 -58 -34 -72 M30 -34 Q44 -58 34 -72" stroke="#e8912d" stroke-width="6" fill="none" stroke-linecap="round"/>`:""}`,
+dinoEgg:(c,v)=>`<ellipse cy="44" rx="26" ry="6" fill="rgba(0,0,0,.14)"/><path d="M0 -44 Q28 -22 29 10 Q29 42 0 44 Q-29 42 -29 10 Q-28 -22 0 -44Z" fill="${c}"/><circle cx="-13" cy="-14" r="7" fill="#ffffff" opacity=".7"/><circle cx="13" cy="6" r="8" fill="#ffffff" opacity=".7"/><circle cx="-8" cy="24" r="6" fill="#ffffff" opacity=".7"/>${eye(-9,2)}${eye(9,2)}<path d="M-6 12 Q0 17 6 12" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>${v?`<path d="M-18 -30 L-8 -20 L2 -30 L12 -20 L20 -28" stroke="#8a7a63" stroke-width="4" fill="none"/><path d="M0 -44 q-3 -14 -16 -16 M3 -44 q5 -14 17 -14" stroke="#5da85f" stroke-width="5" fill="none" stroke-linecap="round"/>`:""}`,
+robot:(c,v)=>`<path d="M0 -52 L0 -66" stroke="#8a9aab" stroke-width="6" stroke-linecap="round"/><circle cy="-72" r="8" fill="#d9534f"/><rect x="-36" y="-52" width="72" height="56" rx="16" fill="${c}"/><rect x="-27" y="-43" width="54" height="36" rx="11" fill="#2c3550"/><circle cx="-13" cy="-27" r="6" fill="#7ee8fa"/><circle cx="13" cy="-27" r="6" fill="#7ee8fa"/><path d="M-10 -13 Q0 -7 10 -13" stroke="#7ee8fa" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="-48" y="-34" width="12" height="24" rx="6" fill="#8a9aab"/><rect x="36" y="-34" width="12" height="24" rx="6" fill="#8a9aab"/><rect x="-30" y="8" width="60" height="44" rx="12" fill="${c}"/><circle cx="-14" cy="24" r="7" fill="#d9534f"/><circle cx="4" cy="24" r="7" fill="#f2c14e"/><circle cx="20" cy="24" r="6" fill="#5da85f"/><rect x="-18" y="38" width="36" height="8" rx="4" fill="#2c3550"/><path d="M-32 16 Q-52 28 -48 46 M32 16 Q52 4 56 -16" stroke="#8a9aab" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="-48" cy="50" r="9" fill="#8a9aab"/><circle cx="57" cy="-20" r="9" fill="#8a9aab"/><rect x="-22" y="52" width="15" height="16" rx="5" fill="#8a9aab"/><rect x="8" y="52" width="15" height="16" rx="5" fill="#8a9aab"/>${v?`<path d="M0 34 C-10 25 -17 31 -12 38 Q-7 44 0 47 Q7 44 12 38 Q17 31 10 25Z" fill="#e06a9b" transform="translate(0 -8) scale(.85)"/>`:""}`,
+gear:(c,v)=>`<g fill="${c}">${[0,45,90,135,180,225,270,315].map(a=>`<rect x="-9" y="-46" width="18" height="24" rx="5" transform="rotate(${a})"/>`).join("")}</g><circle r="34" fill="${c}"/><circle r="17" fill="#ffffff"/><circle r="17" fill="none" stroke="rgba(0,0,0,.16)" stroke-width="4"/>${eye(-7,-3)}${eye(7,-3)}${v?`<path d="M0 -12 l3.5 8 8.5 1 -6.2 5.8 1.7 8.4 -7.5 -4.2 -7.5 4.2 1.7 -8.4 -6.2 -5.8 8.5 -1Z" fill="#f7d154" transform="translate(0 4) scale(.8)"/>`:`<path d="M-6 6 Q0 11 6 6" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>`}`,
+ufo:(c,v)=>`<path d="M-30 16 L-52 58 L52 58 L30 16Z" fill="#f7d154" opacity="${v?".55":".28"}"/><ellipse cy="8" rx="58" ry="20" fill="${c}"/><ellipse cy="2" rx="58" ry="17" fill="${c}" opacity=".82"/><path d="M-30 -4 A32 30 0 0 1 30 -4Z" fill="#bfe3f2"/><circle cx="0" cy="-20" r="11" fill="#8fce8f"/>${eye(-4,-22)}${eye(5,-22)}${[-38,-19,0,19,38].map(x=>`<circle cx="${x}" cy="12" r="6" fill="#f7d154"/>`).join("")}${v?`<path d="M0 -52 l4 9 10 1 -7.5 6.5 2.2 9.5 -8.7 -5 -8.7 5 2.2 -9.5 -7.5 -6.5 10 -1Z" fill="#f7d154"/>`:""}`,
+planet:(c,v)=>`<ellipse rx="58" ry="17" fill="none" stroke="#f2c14e" stroke-width="9" transform="rotate(-14)"/><circle r="36" fill="${c}"/><path d="M-34 -12 Q0 -2 34 -14 M-30 14 Q0 24 32 10" stroke="rgba(255,255,255,.55)" stroke-width="7" fill="none"/><circle cx="-14" cy="-18" r="7" fill="rgba(0,0,0,.14)"/><circle cx="16" cy="18" r="6" fill="rgba(0,0,0,.14)"/>${eye(-9,-2)}${eye(9,-2)}<path d="M-6 8 Q0 13 6 8" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-58 14 A58 17 -14 0 0 58 -14" fill="none" stroke="#f7d154" stroke-width="9"/>${v?`<circle cx="42" cy="-36" r="11" fill="#f7e7b4"/><circle cx="38" cy="-39" r="3" fill="rgba(190,150,70,.5)"/>`:""}`,
+alien:(c,v)=>`<path d="M-12 -38 Q-24 -58 -36 -56 M12 -38 Q24 -58 36 -56" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="-38" cy="-56" r="7" fill="#f7d154"/><circle cx="38" cy="-56" r="7" fill="#f7d154"/><ellipse cy="-14" rx="34" ry="36" fill="${c}"/><ellipse cx="-14" cy="-16" rx="9" ry="14" fill="#2c3550" transform="rotate(-18 -14 -16)"/><ellipse cx="14" cy="-16" rx="9" ry="14" fill="#2c3550" transform="rotate(18 14 -16)"/><circle cx="-16" cy="-22" r="3" fill="#fff"/><circle cx="12" cy="-22" r="3" fill="#fff"/><path d="M-7 4 Q0 9 7 4" stroke="#2c5a3a" stroke-width="3.5" fill="none" stroke-linecap="round"/>${cheek(-24,0)}${cheek(24,0)}<path d="M-20 22 Q0 14 20 22 L16 48 L-16 48Z" fill="#6b4fa1"/><circle cy="34" r="7" fill="#f7d154"/><path d="M-20 28 Q-38 36 -40 50 M20 28 Q38 20 42 4" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/>${v?bow(24,-42,"#e06a9b"):""}`,
+astronaut:(c,v)=>`<rect x="-42" y="-16" width="20" height="52" rx="9" fill="#c9d4de"/><circle cy="-26" r="31" fill="#ffffff"/><path d="M-21 -38 A24 24 0 0 1 21 -38 L18 -12 Q0 -4 -18 -12Z" fill="#2c4a6e"/><circle cx="-9" cy="-26" r="4" fill="#fff"/><circle cx="9" cy="-26" r="4" fill="#fff"/><path d="M-7 -15 Q0 -11 7 -15" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="-27" y="4" width="54" height="46" rx="16" fill="${c}"/><rect x="-16" y="14" width="32" height="22" rx="6" fill="#eaf2f8"/><circle cx="-7" cy="25" r="5" fill="#d9534f"/><circle cx="7" cy="25" r="5" fill="#5da85f"/><path d="M-27 14 Q-46 26 -42 44 M27 14 Q46 2 50 -18" stroke="${c}" stroke-width="14" fill="none" stroke-linecap="round"/><rect x="-24" y="48" width="17" height="20" rx="7" fill="${c}"/><rect x="8" y="48" width="17" height="20" rx="7" fill="${c}"/>${v?`<path d="M50 -34 l3.5 8 8.5 1 -6.2 5.8 1.7 8.4 -7.5 -4.2 -7.5 4.2 1.7 -8.4 -6.2 -5.8 8.5 -1Z" fill="#f7d154"/>`:""}`,
+comet:(c,v)=>`<path d="M-6 -6 L-58 -34 M-2 4 L-62 -6 M4 12 L-44 30" stroke="${c}" stroke-width="9" stroke-linecap="round" opacity=".65"/><circle cx="16" cy="2" r="27" fill="${c}"/><circle cx="8" cy="-8" r="6" fill="rgba(255,255,255,.6)"/>${eye(10,0)}${eye(24,0)}<path d="M11 10 Q17 15 23 10" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>${v?`<path d="M34 -30 l3 7 7 .8 -5.4 4.8 1.6 7 -6.2 -3.8 -6.2 3.8 1.6 -7 -5.4 -4.8 7 -.8Z" fill="#f7d154"/>`:""}`,
+candyHouse:(c,v)=>`<rect x="34" y="-58" width="17" height="34" fill="#e06a9b"/><circle cx="42" cy="-64" r="11" fill="#ffffff"/><rect x="-62" y="-8" width="124" height="66" rx="8" fill="${c}"/><path d="M-76 -6 L0 -66 L76 -6 Q62 8 48 -4 Q34 10 20 -4 Q6 10 -8 -4 Q-22 10 -36 -4 Q-50 10 -64 -4 Q-72 4 -76 -6Z" fill="#ffffff"/><path d="M-76 -6 L0 -66 L76 -6 L62 -6 L0 -52 L-62 -6Z" fill="#e06a9b"/><rect x="-17" y="14" width="34" height="44" rx="15" fill="#8a5a3b"/><circle cx="9" cy="37" r="4" fill="#f7d154"/><circle cx="-40" cy="18" r="14" fill="#bfe3f2"/><circle cx="40" cy="18" r="14" fill="#bfe3f2"/><path d="M-54 18 L-26 18 M-40 4 L-40 32 M26 18 L54 18 M40 4 L40 32" stroke="#ffffff" stroke-width="4"/><g><circle cx="-52" cy="-26" r="9" fill="#d9534f"/><circle cx="0" cy="-44" r="9" fill="#f2c14e"/><circle cx="52" cy="-26" r="9" fill="#5da85f"/></g>${v?`<g><path d="M-58 58 Q-58 38 -46 38 Q-34 38 -34 58Z" fill="#6b4fa1"/><path d="M34 58 Q34 38 46 38 Q58 38 58 58Z" fill="#e8912d"/></g>`:""}`,
+lollipop:(c,v)=>`<rect x="-4" y="8" width="8" height="46" rx="4" fill="#ffffff"/><circle cy="-18" r="34" fill="${c}"/><path d="M0 -18 m-24 0 a24 24 0 1 1 24 24 a16 16 0 1 0 -16 -16 a8 8 0 1 1 8 8" stroke="#ffffff" stroke-width="8" fill="none" stroke-linecap="round"/>${eye(-9,-20)}${eye(9,-20)}${v?bow(0,12,"#e06a9b"):""}`,
+donut:(c,v)=>`<circle r="38" fill="#e0a458"/><path d="M-38 -6 A38 38 0 0 1 38 -6 Q30 10 18 2 Q8 16 -4 4 Q-16 18 -26 4 Q-34 10 -38 -6Z" fill="${c}"/><circle r="13" fill="#fdf6e3"/><g stroke-width="4.5" stroke-linecap="round"><path d="M-24 -20 l7 4" stroke="#f7d154"/><path d="M8 -28 l7 4" stroke="#4a90c2"/><path d="M24 -12 l7 -3" stroke="#5da85f"/><path d="M-30 14 l7 -3" stroke="#e06a9b"/><path d="M22 22 l7 3" stroke="#f7d154"/></g>${eye(-16,18)}${eye(16,18)}${v?`<circle cy="-40" r="10" fill="#d9534f"/><path d="M0 -49 q4 -9 12 -10" stroke="#4e8a4e" stroke-width="3.5" fill="none"/>`:""}`,
+iceCream:(c,v)=>`<path d="M-24 2 L24 2 L4 52 Q0 58 -4 52Z" fill="#e0a458"/><path d="M-18 12 L14 34 M18 12 L-12 36 M-22 2 L22 2" stroke="rgba(138,90,59,.55)" stroke-width="4"/><circle cx="-16" cy="-12" r="19" fill="#f4a7c3"/><circle cx="16" cy="-12" r="19" fill="${c}"/><circle cy="-30" r="20" fill="#ffffff"/>${eye(-7,-32)}${eye(7,-32)}<path d="M-5 -22 Q0 -18 5 -22" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>${v?`<circle cy="-54" r="9" fill="#d9534f"/><path d="M0 -62 q4 -8 11 -9" stroke="#4e8a4e" stroke-width="3.5" fill="none"/>`:""}`,
+candyCane:(c,v)=>`<path d="M14 52 L14 -22 A24 24 0 1 0 -34 -22" stroke="${c}" stroke-width="21" fill="none" stroke-linecap="round"/><path d="M14 52 L14 -22 A24 24 0 1 0 -34 -22" stroke="#ffffff" stroke-width="21" fill="none" stroke-linecap="round" stroke-dasharray="13 17"/>${eye(8,8)}${eye(21,8)}${v?bow(14,-2,"#5da85f"):""}`,
+circusTent:(c,v)=>`<rect x="-3" y="-96" width="6" height="30" fill="#8a5a3b"/><path d="M3 -96 L38 -87 L3 -77Z" fill="#f2c14e"/><path d="M0 -70 L84 6 L-84 6Z" fill="${c}"/><path d="M0 -70 L30 6 L8 6Z M0 -70 L-30 6 L-8 6Z M0 -70 L62 6 L42 6Z M0 -70 L-62 6 L-42 6Z" fill="#ffffff"/><rect x="-84" y="6" width="168" height="58" fill="${c}"/>${[-63,-21,21,63].map(x=>`<rect x="${x-19}" y="6" width="38" height="58" fill="#ffffff"/>`).join("")}<path d="M-24 64 L-24 30 Q0 12 24 30 L24 64Z" fill="#3a2f4a"/><path d="M-84 6 Q-42 26 0 6 Q42 26 84 6" stroke="#f2c14e" stroke-width="5" fill="none"/>${[-56,-28,0,28,56].map(x=>`<circle cx="${x}" cy="${14+Math.abs(x)/6}" r="5.5" fill="#f7d154"/>`).join("")}${v?`<path d="M0 -52 l5 11 12 1.4 -9 8 2.6 11.6 -10.6 -6.2 -10.6 6.2 2.6 -11.6 -9 -8 12 -1.4Z" fill="#f7d154"/>`:""}`,
+elephant:(c,v)=>`<path d="M-50 -2 Q-64 16 -56 34" stroke="${c}" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="-8" cy="6" rx="52" ry="36" fill="${c}"/><rect x="-42" y="32" width="16" height="24" rx="6" fill="${c}"/><rect x="14" y="32" width="16" height="24" rx="6" fill="${c}"/><circle cx="48" cy="-12" r="29" fill="${c}"/><ellipse cx="34" cy="-12" rx="17" ry="23" fill="${c}" opacity=".72"/><ellipse cx="34" cy="-12" rx="10" ry="15" fill="#f4c3d4"/><path d="M70 -4 Q88 12 78 36 Q70 48 58 42" stroke="${c}" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M64 14 Q76 24 72 34" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round"/>${eye(54,-20)}${cheek(46,-4)}${v?`<path d="M28 -38 Q50 -52 72 -38 L76 -30 L24 -30Z" fill="#d9534f"/><circle cx="50" cy="-48" r="7" fill="#f7d154"/>`:""}`,
+monkey:(c,v)=>`<path d="M-28 26 Q-58 34 -56 6 Q-54 -12 -40 -8" stroke="${c}" stroke-width="9" fill="none" stroke-linecap="round"/><ellipse cy="28" rx="27" ry="24" fill="${c}"/><ellipse cy="32" rx="16" ry="15" fill="#f0d7b8"/><circle cx="-31" cy="-18" r="13" fill="${c}"/><circle cx="31" cy="-18" r="13" fill="${c}"/><circle cx="-31" cy="-18" r="6.5" fill="#f0d7b8"/><circle cx="31" cy="-18" r="6.5" fill="#f0d7b8"/><circle cy="-16" r="31" fill="${c}"/><ellipse cy="-8" rx="22" ry="18" fill="#f0d7b8"/>${eye(-10,-20)}${eye(10,-20)}<ellipse cy="-6" rx="5" ry="3.6" fill="#b07a45"/><path d="M-8 3 Q0 9 8 3" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-24 22 Q-44 12 -46 -6 M24 22 Q44 12 46 -8" stroke="${c}" stroke-width="11" fill="none" stroke-linecap="round"/>${v?`<path d="M34 -34 Q56 -28 58 -6 Q42 -14 34 -34Z" fill="#f7d154"/><path d="M36 -32 Q48 -20 54 -8" stroke="#e0a458" stroke-width="3.5" fill="none"/>`:""}`,
+seal:(c,v)=>`<path d="M-52 10 L-76 -8 L-70 16 L-82 30 L-54 28Z" fill="${c}"/><ellipse cx="-4" cy="12" rx="52" ry="27" fill="${c}"/><ellipse cx="2" cy="20" rx="32" ry="16" fill="#eef4f8"/><circle cx="48" cy="-8" r="24" fill="${c}"/><ellipse cx="60" cy="2" rx="13" ry="9" fill="#eef4f8"/><circle cx="66" cy="-2" r="4" fill="#33291f"/>${eye(48,-14)}<path d="M52 6 Q58 10 64 6" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-6 32 Q-22 48 -38 44 Q-28 28 -12 24Z" fill="${c}" opacity=".8"/>${v?`<circle cx="48" cy="-40" r="13" fill="#d9534f"/><path d="M36 -46 Q48 -38 60 -46" stroke="#ffffff" stroke-width="5" fill="none"/>`:bow(34,-28,"#e06a9b")}`,
+popcorn:(c,v)=>`<g fill="#fdf3da"><circle cx="-26" cy="-30" r="15"/><circle cx="0" cy="-40" r="17"/><circle cx="26" cy="-30" r="15"/><circle cx="-13" cy="-20" r="13"/><circle cx="14" cy="-20" r="13"/></g><g fill="#f2c14e"><circle cx="-20" cy="-34" r="4"/><circle cx="6" cy="-44" r="4"/><circle cx="24" cy="-26" r="4"/></g><path d="M-38 -16 L38 -16 L29 48 L-29 48Z" fill="#ffffff"/><path d="M-38 -16 L-19 -16 L-15 48 L-29 48Z M0 -16 L19 -16 L15 48 L-4 48Z M33 -16 L38 -16 L29 48 L24 48Z" fill="${c}"/>${eye(-10,14)}${eye(10,14)}<path d="M-6 23 Q0 28 6 23" stroke="#33291f" stroke-width="3" fill="none" stroke-linecap="round"/>${v?`<path d="M0 -8 l3 7 7 .8 -5.4 4.8 1.6 7 -6.2 -3.8 -6.2 3.8 1.6 -7 -5.4 -4.8 7 -.8Z" fill="#f7d154"/>`:""}`
+
+};
+const ASYM=new Set(["fish","bird","boat","car","teapot","cup","kite","flag","rabbit","cat","dog","turtle","carrot","apple","umbrella","lion","tanghulu","dragonboat","fishlantern","person","roll"]);
+const DETAIL=new Set(["cat","dog","rabbit","bear","penguin","ghost","octopus","tree","pine","house","cake","gift","lantern","snowman","pumpkin","sofa","window","lamp","chair","book","flag","fish","turtle","bird","moon","umbrella","ball","temple","paifang","lion","tanghulu","stall","couplet","fu","kumquat","biglantern","fishlantern","rabbitlantern","lotuslantern","riddle","tangyuan","fullmoon","dragonboat","mugwort","egg","sachet","person","hotpot","firework","bridge","altar","tower","waterlantern","roll"]);
+const ROTATABLE=new Set(["flower","star","lantern","balloon","gift","book","flag","kite","fish","bird","butterfly","mushroom","apple","carrot","zongzi","ingot","firecracker","cup","basket","tanghulu","couplet","fu","sachet","egg","mugwort","fishlantern","rabbitlantern","lotuslantern","waterlantern","firework","roll","person"]);
+
+
+["train","tractor","guitar","dino","dino2","elephant","seal","comet","chicken","cow","pig","bubbleTea","bento","candyCane","planet","astronaut","monkey","globe","bamboo","skewer"].forEach(x=>ASYM.add(x));
+["bookshelf","globe","nightSign","stationSign","shopSign","stringLights","skewer","bubbleTea","corn","train","suitcase","shelf","onigiri","bento","barn","cow","pig","chicken","tractor","fence","tent","campfire","backpack","guitar","panda","bamboo","dino","dino2","volcano","dinoEgg","robot","gear","ufo","planet","alien","astronaut","comet","candyHouse","lollipop","donut","iceCream","candyCane","circusTent","elephant","monkey","seal","popcorn"].forEach(x=>DETAIL.add(x));
+["gear","lollipop","donut","iceCream","candyCane","popcorn","onigiri","suitcase","backpack","skewer","bubbleTea","corn","dinoEgg","planet","comet","guitar","globe"].forEach(x=>ROTATABLE.add(x));
+/* ============ 場景（每景 26+ 個可變元素，支援 20 個不同） ============ */
+const I=(t,x,y,s,c)=>({t,x,y,s:s||1,c:c||"#d9534f"});
+const flowers=(y,xs,cols)=>xs.map((x,i)=>I("flower",x,y,.72,cols[i%cols.length]));
+const grasses=(y,xs)=>xs.map(x=>I("grass",x,y,.8,"#6faf62"));
+const stars=(pts)=>pts.map((p,i)=>I("star",p[0],p[1],p[2]||.55,["#f7d154","#fff3c4","#f2c14e"][i%3]));
+const THEMES={fest:{name:"節慶",color:"#b94a48"},life:{name:"生活",color:"#2f5d8a"},toon:{name:"卡通造型",color:"#6b4fa1"}};
+const SCENES=[
+{id:"cny",theme:"fest",name:"春節廟會",desc:"牌樓下人潮熱鬧，廟口舞獅、紅燈籠高掛，年貨攤和糖葫蘆都在這兒。",bg:"day",sky:["#ffe3b3","#fff6e0"],ground:"#f2d5a0",items:[
+ I("sun",92,84,1,"#f2b544"),I("cloud",308,68,.8,"#ffffff"),I("cloud",628,64,.85,"#ffffff"),I("bird",470,128,.65,"#4a90c2"),I("bird",182,148,.6,"#e06a9b"),
+ I("lantern",118,206,.8,"#d9534f"),I("lantern",246,178,.75,"#e8912d"),I("lantern",400,160,.8,"#d9534f"),I("lantern",560,178,.75,"#e06a9b"),I("lantern",688,206,.8,"#d9534f"),
+ I("paifang",148,352,1.05,"#b94a48"),I("temple",545,338,1.85,"#c0392b"),I("couplet",452,374,.85,"#d9534f"),I("couplet",638,374,.85,"#d9534f"),I("fu",545,394,.68,"#c0392b"),
+ I("kumquat",348,452,.95,"#d97b6a"),I("kumquat",714,448,.9,"#b94a48"),
+ I("stall",128,502,1.05,"#d9534f"),I("tanghulu",252,460,.95,"#d9534f"),I("person",262,538,.82,"#4a90c2"),I("lion",400,492,1.45,"#d9534f"),
+ I("firecracker",606,458,1.05,"#c0392b"),I("firecracker",198,428,.85,"#e8912d"),I("person",472,550,.68,"#e06a9b"),
+ I("ingot",516,556,.82,"#f2c14e"),I("gift",650,554,.8,"#6b4fa1"),I("basket",726,550,.8,"#c98f4e"),
+ ...flowers(562,[66,178,736],["#d9534f","#e8912d"]),...grasses(574,[330,606])]},
+{id:"lantern-fest",theme:"fest",name:"元宵燈會",desc:"滿月下賞花燈：主燈在中央，魚燈、兔燈、蓮花燈圍著，旁邊還有燈謎和湯圓攤。",bg:"night",sky:["#232c52","#46548c"],ground:"#39436e",items:[
+ I("fullmoon",684,98,1.15,"#f7e7b4"),...stars([[84,72],[196,52],[322,88],[452,54],[566,104],[140,168,.45]]),
+ I("cloud",150,112,.8,"#c9d4ee"),I("cloud",436,140,.62,"#c9d4ee"),
+ I("lantern",96,238,.9,"#d9534f"),I("lantern",210,198,.8,"#e8912d"),I("lantern",592,198,.8,"#e06a9b"),I("lantern",706,238,.9,"#f2c14e"),
+ I("biglantern",400,348,1.85,"#e8912d"),I("fishlantern",140,352,1,"#e8912d"),I("rabbitlantern",662,352,1,"#fdf0f4"),
+ I("lotuslantern",262,302,.9,"#e06a9b"),I("lotuslantern",540,302,.9,"#f28bb4"),
+ I("riddle",126,480,1.05,"#b94a48"),I("stall",674,480,1,"#6b4fa1"),
+ I("person",268,524,.86,"#4a90c2"),I("lantern",318,488,.6,"#d9534f"),I("person",540,524,.86,"#e06a9b"),I("lantern",490,488,.6,"#f2c14e"),
+ I("tangyuan",604,548,.88,"#4a90c2"),I("person",400,544,.72,"#5da85f"),
+ I("lantern",202,558,.55,"#e8912d"),I("lantern",330,562,.5,"#e06a9b"),I("lantern",472,562,.5,"#d9534f"),
+ ...flowers(564,[58,744],["#e06a9b","#f2c14e"]),...grasses(572,[212,592])]},
+{id:"dragonboat",theme:"fest",name:"端午龍舟",desc:"河面上龍舟競渡，鼓手擊鼓、划槳手奮力划，岸邊觀眾加油，粽子、艾草、立蛋都到齊。",bg:"river",sky:["#aee3f7","#eafaff"],ground:"#5fb6d9",items:[
+ I("sun",96,88,1,"#f2b544"),I("cloud",332,74,.85,"#ffffff"),I("cloud",632,92,.9,"#ffffff"),I("bird",470,148,.68,"#4a90c2"),I("bird",562,118,.55,"#e06a9b"),
+ I("tree",92,298,1.15,"#5da85f"),I("tree",714,298,1.15,"#3f8f7a"),I("flag",182,260,.8,"#d9534f"),I("flag",622,260,.8,"#5da85f"),I("umbrella",402,284,.95,"#f2c14e"),
+ I("dragonboat",152,394,.62,"#4a90c2"),
+ I("person",150,338,.72,"#d9534f"),I("person",242,338,.72,"#4a90c2"),I("person",332,338,.72,"#e8912d"),I("person",472,338,.72,"#5da85f"),I("person",562,338,.72,"#6b4fa1"),I("person",652,338,.72,"#e06a9b"),
+ I("dragonboat",402,438,1.75,"#2e7d6b"),
+ I("zongzi",110,552,.9,"#5da85f"),I("egg",198,556,.8,"#fdf3da"),I("sachet",288,556,.8,"#d9534f"),I("person",360,562,.6,"#e8912d"),
+ I("mugwort",518,550,.9,"#5da85f"),I("zongzi",614,552,.85,"#3f8f7a"),I("basket",702,552,.8,"#c98f4e"),
+ ...flowers(358,[58,744],["#d9534f","#f2c14e"]),...grasses(576,[240,662])]},
+{id:"midautumn",theme:"fest",name:"中秋月圓",desc:"月兔搗藥、柚子戴帽，月餅和燈籠陪你賞月。",bg:"night",sky:["#33355e","#6a6fa8"],ground:"#494d7d",items:[
+ I("moon",400,150,1.9,"#f7d154"),...stars([[80,76],[180,140],[620,84],[716,160],[120,240,.45],[686,262,.45],[270,64,.5],[540,52,.5]]),
+ I("cloud",140,120,.8,"#dfe8f7"),I("cloud",660,120,.8,"#dfe8f7"),
+ I("rabbit",400,392,1.7,"#fdf6e3"),I("tree",104,368,1.55,"#7a6fa8"),I("tree",700,368,1.55,"#7a6fa8"),
+ I("lantern",210,300,.9,"#e8912d"),I("lantern",592,300,.9,"#d9534f"),
+ I("cake",196,512,1,"#c98f4e"),I("cake",604,512,1,"#a9713d"),I("pomelo",300,528,1,"#a8c256"),I("pomelo",504,528,1,"#8fb84a"),
+ I("teapot",400,536,.9,"#6b4fa1"),I("cup",120,548,.75,"#e06a9b"),I("cat",684,540,.85,"#4a4a55"),
+ ...flowers(562,[66,160,640,738],["#e8a7bf","#f2c14e"]),...grasses(570,[250,550])]},
+{id:"xmas",theme:"fest",name:"聖誕派對",desc:"聖誕樹下禮物堆成山，雪人也來一起過節。",bg:"snow",sky:["#cfe4f7","#f2f9ff"],ground:"#ffffff",items:[
+ I("moon",96,92,1,"#f7d154"),...stars([[230,70],[360,104,.5],[540,66],[660,110,.5],[720,60]]),
+ I("cloud",470,120,.8,"#ffffff"),I("pine",400,330,2.7,"#3f8f5f"),I("star",400,128,.85,"#f7d154"),
+ I("house",120,392,1.35,"#b94a48"),I("house",684,392,1.35,"#2f5d8a"),
+ I("snowman",196,500,1.25,"#d9534f"),I("dog",604,512,1.1,"#b07a45"),I("cat",508,536,.9,"#f2b544"),
+ I("gift",300,540,.95,"#d9534f"),I("gift",400,556,1.05,"#6b4fa1"),I("gift",292,486,.75,"#4a90c2"),I("gift",492,486,.75,"#e06a9b"),
+ I("balloon",96,520,.8,"#5da85f"),I("balloon",716,520,.8,"#d9534f"),I("cake",400,462,.8,"#e06a9b"),
+ I("pine",66,300,.95,"#5da85f"),I("pine",740,300,.95,"#5da85f"),
+ ...flowers(566,[150,250,560,660],["#d9534f","#ffffff"]),...grasses(572,[340,470])]},
+{id:"halloween",theme:"fest",name:"萬聖節夜",desc:"南瓜燈咧嘴笑，小幽靈在月光下飄來飄去。",bg:"night",sky:["#2e2440","#5a4670"],ground:"#403354",items:[
+ I("moon",676,100,1.3,"#f7d154"),...stars([[90,72],[220,110,.5],[350,62],[480,96,.5],[580,150,.45],[140,190,.45]]),
+ I("cloud",180,116,.85,"#cfc4e3"),I("house",400,330,2.2,"#4a3a5e"),I("pine",96,356,1.5,"#33284a"),I("pine",708,356,1.5,"#33284a"),
+ I("ghost",196,300,1.05,"#ffffff"),I("ghost",606,286,.9,"#f2e9ff"),I("cat",400,486,1.15,"#3a3a44"),
+ I("pumpkin",140,512,1.1,"#e8912d"),I("pumpkin",262,540,.9,"#d97b29"),I("pumpkin",660,512,1.1,"#e8912d"),I("pumpkin",544,540,.9,"#f2a541"),
+ I("lantern",306,436,.8,"#e8912d"),I("lantern",500,436,.8,"#6b4fa1"),I("bird",400,196,.8,"#6b4fa1"),
+ I("mushroom",84,556,.8,"#d9534f"),I("mushroom",722,556,.8,"#6b4fa1"),I("gift",400,556,.8,"#e8912d"),
+ ...flowers(566,[180,620],["#e8912d","#b79ce0"]),...grasses(570,[250,550])]},
+{id:"newyear-eve",theme:"fest",name:"除夕圍爐",desc:"全家圍著火鍋吃年夜飯，春聯、福字和金元寶，守歲迎新年。",bg:"indoor",sky:["#fbe3c2","#fff4e0"],ground:"#e0bd8f",items:[
+ I("window",140,182,1.2,"#8a5a3b"),I("couplet",264,192,.9,"#d9534f"),I("fu",400,152,.95,"#c0392b"),I("couplet",538,192,.9,"#d9534f"),I("clock",664,150,.9,"#b94a48"),
+ I("lantern",96,302,.8,"#d9534f"),I("lantern",704,302,.8,"#e8912d"),I("lantern",400,270,.7,"#e06a9b"),
+ I("flower",300,302,.7,"#d9534f"),I("flower",500,302,.7,"#e8912d"),
+ I("person",248,466,1,"#4a90c2"),I("person",554,466,1,"#e06a9b"),I("kumquat",118,430,.95,"#d97b6a"),I("kumquat",686,430,.95,"#b94a48"),
+ I("table",400,482,1.9,"#a93226"),I("hotpot",400,410,1.15,"#4a4a55"),I("fish",298,454,.8,"#4a90c2"),I("cake",502,454,.8,"#c98f4e"),
+ I("cup",340,490,.65,"#d9534f"),I("cup",462,490,.65,"#5da85f"),I("ingot",400,522,.8,"#f2c14e"),
+ I("person",400,558,.72,"#e8912d"),I("cat",152,542,.9,"#f2b544"),I("dog",650,542,.9,"#b07a45"),
+ I("gift",198,558,.8,"#6b4fa1"),I("gift",606,558,.8,"#d9534f"),I("apple",268,524,.68,"#d9534f"),I("apple",536,524,.68,"#a8c256")]},
+{id:"qingming",theme:"fest",name:"清明踏青",desc:"春風裡放風箏、吃潤餅，橋邊花開正好，全家一起踏青。",bg:"day",sky:["#bfe8d8","#effff4"],ground:"#a8d89a",items:[
+ I("sun",96,90,1.05,"#f2b544"),I("cloud",356,76,.9,"#ffffff"),I("cloud",660,102,.8,"#ffffff"),I("bird",250,152,.7,"#4a90c2"),I("bird",560,140,.6,"#e06a9b"),
+ I("kite",466,186,1,"#e06a9b"),I("kite",622,246,.75,"#4a90c2"),
+ I("tree",118,340,1.6,"#6faf62"),I("tree",692,340,1.4,"#e8a7bf"),I("bridge",400,384,1.5,"#b07a45"),
+ I("butterfly",252,262,.8,"#6b4fa1"),I("butterfly",560,302,.75,"#e06a9b"),
+ I("person",298,500,.95,"#4a90c2"),I("person",502,500,.95,"#e06a9b"),I("person",400,542,.7,"#e8912d"),I("dog",182,522,.9,"#b07a45"),
+ I("roll",282,558,.85,"#f2dfae"),I("basket",522,554,.9,"#c98f4e"),I("cup",452,558,.65,"#d9534f"),I("apple",340,558,.68,"#d9534f"),
+ I("mushroom",108,542,.85,"#d9534f"),I("mushroom",702,542,.85,"#e8912d"),I("ball",622,558,.75,"#4a90c2"),
+ ...flowers(566,[66,160,640,740],["#d9534f","#e06a9b","#f2c14e"]),...grasses(574,[240,560])]},
+{id:"qixi",theme:"fest",name:"七夕鵲橋",desc:"喜鵲搭起鵲橋，牛郎織女在星空下相會，拜七娘媽的供品也擺好了。",bg:"night",sky:["#2c2a55","#5a548c"],ground:"#45406e",items:[
+ I("fullmoon",118,104,1,"#f7e7b4"),...stars([[250,66],[380,100,.5],[510,60],[640,96],[716,160,.5]]),
+ I("cloud",180,196,.7,"#c9c4ee"),I("cloud",624,206,.7,"#c9c4ee"),
+ I("bridge",400,362,1.9,"#6b4fa1"),I("person",328,274,.85,"#4a90c2"),I("person",474,274,.85,"#e06a9b"),
+ I("bird",248,222,.7,"#3a4a63"),I("bird",554,222,.7,"#4a5a73"),I("bird",400,168,.6,"#3a4a63"),
+ I("lantern",140,302,.85,"#e06a9b"),I("lantern",662,302,.85,"#f2c14e"),
+ I("tree",108,454,1.3,"#e8a7bf"),I("tree",694,454,1.3,"#b79ce0"),
+ I("altar",400,514,1.1,"#6b4fa1"),I("cup",298,542,.8,"#d9534f"),I("cake",502,542,.85,"#e06a9b"),
+ I("flower",298,468,.75,"#e06a9b"),I("flower",502,468,.75,"#f2c14e"),I("gift",198,550,.8,"#4a90c2"),I("gift",606,550,.8,"#d9534f"),
+ ...flowers(566,[66,160,640,740],["#e8a7bf","#b79ce0"]),...grasses(574,[260,540])]},
+{id:"zhongyuan",theme:"fest",name:"中元普渡",desc:"河邊擺起普渡供桌，焚香祭拜、放水燈，祈求平安順遂。",bg:"river",sky:["#f7c98b","#ffe9c9"],ground:"#6a8fb8",items:[
+ I("moon",690,92,.9,"#f7d154"),I("cloud",150,84,.85,"#fff3da"),I("cloud",420,64,.7,"#fff3da"),...stars([[262,120,.45],[540,116,.45],[96,168,.4],[716,190,.4]]),
+ I("tree",76,272,1,"#5da85f"),I("tree",728,272,1,"#3f8f7a"),I("lantern",202,212,.75,"#e8912d"),I("lantern",602,212,.75,"#d9534f"),
+ I("altar",400,294,1.45,"#b94a48"),I("stall",138,332,.95,"#e8912d"),I("stall",664,332,.95,"#5da85f"),
+ I("person",262,340,.8,"#4a90c2"),I("person",540,340,.8,"#e06a9b"),
+ I("waterlantern",150,454,.95,"#e06a9b"),I("waterlantern",302,494,.85,"#f28bb4"),I("waterlantern",402,452,.75,"#e8912d"),I("waterlantern",502,494,.85,"#e06a9b"),I("waterlantern",654,454,.95,"#f2c14e"),
+ I("basket",118,558,.85,"#c98f4e"),I("apple",220,562,.75,"#d9534f"),I("ingot",402,562,.75,"#f2c14e"),I("cake",582,558,.8,"#c98f4e"),I("cup",686,558,.7,"#4a90c2"),
+ I("flower",318,564,.7,"#e06a9b"),I("flower",486,564,.7,"#f2c14e")]},
+{id:"dongzhi",theme:"fest",name:"冬至湯圓",desc:"冬至吃湯圓多一歲，紅白湯圓熱呼呼，全家圍著桌子暖暖過冬。",bg:"indoor",sky:["#f3e2cc","#fdf3e0"],ground:"#d9b98c",items:[
+ I("window",140,182,1.2,"#8a5a3b"),I("clock",664,150,.9,"#5da85f"),I("lantern",400,142,.85,"#e8912d"),I("star",262,130,.55,"#f2c14e"),I("flower",540,132,.7,"#e06a9b"),
+ I("lamp",96,302,.9,"#f2c14e"),I("lamp",706,302,.9,"#e8912d"),I("flower",300,300,.7,"#d9534f"),I("flower",500,300,.7,"#e8912d"),
+ I("sofa",400,358,1.7,"#b94a48"),I("person",248,464,1,"#4a90c2"),I("person",554,464,1,"#e06a9b"),
+ I("plant",102,432,1,"#d97b6a"),I("plant",702,432,1,"#5da85f"),
+ I("table",400,488,1.85,"#b07a45"),I("tangyuan",400,422,1.25,"#b94a48"),I("tangyuan",306,472,.8,"#4a90c2"),I("tangyuan",496,472,.8,"#5da85f"),
+ I("cup",350,512,.6,"#e06a9b"),I("cup",452,512,.6,"#e8912d"),I("person",400,556,.72,"#e8912d"),
+ I("cat",152,542,.9,"#f2b544"),I("dog",652,542,.9,"#b07a45"),I("book",198,558,.75,"#6b4fa1"),I("book",606,558,.75,"#d9534f"),
+ I("apple",268,526,.65,"#d9534f"),I("apple",536,526,.65,"#a8c256")]},
+{id:"countdown",theme:"fest",name:"跨年煙火",desc:"煙火在高樓旁綻放，大家倒數迎接新的一年。",bg:"night",sky:["#1f2a4d","#3d4a7d"],ground:"#2e3857",items:[
+ ...stars([[70,220,.45],[730,240,.45],[180,330,.4],[620,340,.4],[400,52,.5]]),
+ I("moon",96,300,.75,"#f7d154"),I("cloud",706,302,.7,"#8fa3cc"),
+ I("firework",140,150,1.1,"#e06a9b"),I("firework",662,140,1.2,"#f2c14e"),I("firework",262,252,.8,"#4a90c2"),I("firework",548,262,.85,"#5da85f"),I("firework",400,112,.9,"#d9534f"),
+ I("tower",400,362,1.9,"#5a7a9e"),I("house",140,454,1.25,"#4a5a73"),I("house",664,454,1.25,"#5a4670"),
+ I("balloon",182,422,.8,"#d9534f"),I("balloon",624,422,.8,"#f2c14e"),I("flag",300,454,.8,"#e06a9b"),I("flag",504,454,.8,"#4a90c2"),
+ I("person",248,530,.9,"#d9534f"),I("person",340,546,.8,"#4a90c2"),I("person",470,546,.8,"#e8912d"),I("person",558,530,.9,"#5da85f"),I("person",402,562,.65,"#e06a9b"),
+ I("gift",118,554,.75,"#6b4fa1"),I("gift",686,554,.75,"#d9534f"),I("star",200,558,.6,"#f7d154"),I("star",606,558,.6,"#f7d154"),
+ I("ball",264,568,.6,"#e06a9b"),I("ball",544,568,.6,"#4a90c2")]},
+{id:"living",theme:"life",name:"溫馨客廳",desc:"沙發、電視和一隻打盹的貓——家裡的小角落。",bg:"indoor",sky:["#f7e8d0","#fbf2df"],ground:"#d9b98c",items:[
+ I("window",140,180,1.25,"#b07a45"),I("clock",400,140,1,"#b94a48"),I("tv",640,196,1.25,"#bfe3f2"),
+ I("star",268,120,.55,"#f2c14e"),I("flower",528,118,.7,"#e06a9b"),
+ I("sofa",300,420,1.9,"#4a90c2"),I("cat",300,372,.95,"#f2b544"),I("dog",508,478,1,"#b07a45"),
+ I("lamp",96,420,1.2,"#f2c14e"),I("plant",712,430,1.25,"#d97b6a"),
+ I("table",400,522,1.15,"#b07a45"),I("cup",352,482,.7,"#d9534f"),I("book",448,484,.75,"#5da85f"),I("cake",400,478,.7,"#e06a9b"),
+ I("book",140,540,.8,"#6b4fa1"),I("book",190,548,.7,"#d9534f"),I("ball",618,548,.8,"#d9534f"),I("gift",684,540,.8,"#e8912d"),
+ I("chair",96,540,.95,"#5da85f"),I("basket",556,548,.75,"#c98f4e"),
+ I("flower",268,286,.65,"#d9534f"),I("flower",532,286,.65,"#e8912d"),I("balloon",712,120,.7,"#e06a9b"),
+ ...flowers(568,[250,330,470,560],["#e06a9b","#f2c14e"])]},
+{id:"kitchen",theme:"life",name:"廚房早餐",desc:"麵包出爐、茶壺冒煙，今天的早餐桌有點不一樣。",bg:"indoor",sky:["#fdf0d5","#fff8e8"],ground:"#e3c39a",items:[
+ I("window",400,168,1.35,"#8a5a3b"),I("clock",120,140,.95,"#5da85f"),I("lamp",676,150,1.05,"#e8912d"),
+ I("plant",120,300,1.05,"#4a90c2"),I("plant",684,300,1.05,"#d9534f"),
+ I("table",400,470,2,"#b07a45"),I("chair",150,486,1.25,"#d9534f"),I("chair",652,486,1.25,"#4a90c2"),
+ I("bread",300,392,1,"#e0a458"),I("teapot",500,390,1,"#d9534f"),I("cup",400,404,.8,"#4a90c2"),I("cup",196,420,.7,"#e06a9b"),I("cup",604,420,.7,"#5da85f"),
+ I("apple",352,452,.75,"#d9534f"),I("apple",452,452,.75,"#a8c256"),I("basket",400,540,.95,"#c98f4e"),
+ I("cat",250,548,.9,"#f2b544"),I("cake",552,540,.85,"#e06a9b"),I("book",120,556,.75,"#6b4fa1"),I("book",688,556,.75,"#e8912d"),
+ I("flower",252,180,.7,"#d9534f"),I("flower",552,180,.7,"#e06a9b"),I("star",400,66,.6,"#f2c14e"),
+ ...flowers(570,[300,500],["#d9534f","#e8912d"])]},
+{id:"picnic",theme:"life",name:"公園野餐",desc:"大樹下鋪開野餐墊，蛋糕、水果和氣球都到齊了。",bg:"day",sky:["#bfe8f7","#eafaff"],ground:"#a8d89a",items:[
+ I("sun",96,92,1.05,"#f2b544"),I("cloud",380,80,.9,"#ffffff"),I("cloud",656,104,.8,"#ffffff"),I("rainbow",620,238,1.1,"#d9534f"),
+ I("tree",120,330,1.8,"#5da85f"),I("tree",692,330,1.6,"#3f8f7a"),I("bird",268,196,.75,"#4a90c2"),I("butterfly",500,220,.85,"#e06a9b"),I("butterfly",330,286,.7,"#6b4fa1"),
+ I("basket",400,470,1.25,"#c98f4e"),I("cake",282,500,1,"#e06a9b"),I("dog",522,502,1.1,"#b07a45"),I("cat",196,522,.95,"#f2b544"),
+ I("apple",352,540,.8,"#d9534f"),I("apple",452,540,.8,"#a8c256"),I("cup",400,556,.75,"#4a90c2"),I("book",604,552,.8,"#d9534f"),
+ I("balloon",96,492,.85,"#d9534f"),I("balloon",712,492,.85,"#f2c14e"),I("ball",640,556,.8,"#4a90c2"),
+ ...flowers(566,[70,150,250,550,660,740],["#d9534f","#e06a9b","#f2c14e"]),...grasses(574,[320,480])]},
+{id:"classroom",theme:"life",name:"教室一角",desc:"黑板、時鐘和書桌，看看教室裡什麼被換了位置。",bg:"indoor",sky:["#e8f0e2","#f4f8ee"],ground:"#d9c49a",items:[
+ I("window",110,190,1.2,"#8a5a3b"),I("window",690,190,1.2,"#8a5a3b"),I("clock",400,104,.95,"#d9534f"),
+ I("book",400,250,2.1,"#3f6b4f"),I("star",252,128,.6,"#f2c14e"),I("star",552,128,.6,"#e06a9b"),
+ I("table",220,470,1.35,"#b07a45"),I("table",580,470,1.35,"#b07a45"),I("chair",220,548,1.05,"#4a90c2"),I("chair",580,548,1.05,"#d9534f"),
+ I("book",180,424,.8,"#d9534f"),I("book",268,424,.8,"#4a90c2"),I("book",536,424,.8,"#e8912d"),I("book",624,424,.8,"#6b4fa1"),
+ I("apple",400,452,.9,"#d9534f"),I("ball",400,544,.95,"#4a90c2"),I("plant",96,452,1.1,"#d97b6a"),I("plant",706,452,1.1,"#5da85f"),
+ I("gift",120,556,.8,"#e06a9b"),I("gift",684,556,.8,"#f2c14e"),I("cup",330,556,.7,"#5da85f"),I("cat",476,552,.85,"#f2b544"),
+ I("flower",300,150,.65,"#d9534f"),I("flower",500,150,.65,"#e8912d")]},
+{id:"market",theme:"life",name:"熱鬧菜市場",desc:"攤位一把把傘，蔬果魚蝦排排站，逛市場找不同。",bg:"street",sky:["#ffe3b3","#fff3da"],ground:"#e8cf9f",items:[
+ I("sun",716,86,.95,"#f2b544"),I("cloud",150,84,.85,"#ffffff"),I("cloud",440,66,.7,"#ffffff"),
+ I("house",130,300,1.5,"#d9534f"),I("house",400,286,1.65,"#e8912d"),I("house",672,300,1.5,"#5da85f"),
+ I("umbrella",196,420,1.15,"#d9534f"),I("umbrella",400,408,1.25,"#f2c14e"),I("umbrella",604,420,1.15,"#4a90c2"),
+ I("basket",150,528,1,"#c98f4e"),I("basket",400,540,1.05,"#b07a45"),I("basket",652,528,1,"#c98f4e"),
+ I("apple",262,522,.85,"#d9534f"),I("bread",330,530,.85,"#e0a458"),I("fish",478,530,.85,"#4a90c2"),I("carrot",546,522,.85,"#e8912d"),
+ I("cat",84,548,.85,"#f2b544"),I("dog",720,548,.85,"#b07a45"),I("balloon",286,300,.75,"#e06a9b"),I("balloon",520,300,.75,"#6b4fa1"),
+ I("flag",400,150,.9,"#d9534f"),I("bird",250,170,.7,"#4a90c2"),I("plant",84,430,.95,"#d97b6a"),I("plant",722,430,.95,"#5da85f"),
+ ...flowers(568,[220,320,490,590],["#d9534f","#e06a9b"])]},
+{id:"beach",theme:"life",name:"海邊散步",desc:"海浪、貝殼和一把大傘，沙灘上藏著小變化。",bg:"sea",sky:["#aee3f7","#e6f9ff"],ground:"#7ec8e3",items:[
+ I("sun",100,92,1.05,"#f2b544"),I("cloud",360,80,.9,"#ffffff"),I("cloud",640,104,.8,"#ffffff"),
+ I("boat",620,300,1.35,"#d9534f"),I("bird",250,150,.75,"#ffffff"),I("bird",340,196,.6,"#4a90c2"),I("kite",470,170,.95,"#e06a9b"),
+ I("tree",96,360,1.5,"#5da85f"),I("umbrella",300,446,1.5,"#d9534f"),I("dog",486,512,1.1,"#b07a45"),I("cat",614,528,.9,"#f2b544"),
+ I("ball",392,540,.9,"#f2c14e"),I("basket",196,540,.95,"#c98f4e"),I("star",520,560,.7,"#e8912d"),I("star",120,560,.65,"#e06a9b"),
+ I("fish",170,330,.8,"#e8912d"),I("fish",420,352,.75,"#4a90c2"),I("turtle",712,540,.9,"#5da85f"),
+ I("cup",300,556,.7,"#4a90c2"),I("book",692,452,.8,"#d9534f"),I("balloon",96,492,.8,"#6b4fa1"),
+ ...flowers(568,[240,460,580],["#e06a9b","#f2c14e"]),...grasses(572,[660,740])]},
+{id:"library",theme:"life",name:"安靜圖書館",desc:"書架一排排，地球儀和檯燈陪你看書，貓咪也在角落打盹。",bg:"indoor",sky:["#e6eef7","#f7fbff"],ground:"#c9b18c",items:[
+ I("window",112,172,1.1,"#8a5a3b"),I("clock",400,106,.9,"#2f5d8a"),I("window",688,172,1.1,"#8a5a3b"),I("star",262,112,.52,"#f2c14e"),I("flower",540,112,.65,"#e06a9b"),
+ I("bookshelf",152,332,1.45,"#8a5a3b"),I("bookshelf",400,324,1.62,"#6b4a2f"),I("bookshelf",648,332,1.45,"#8a5a3b"),
+ I("bird",256,222,.62,"#6b4fa1"),I("flower",302,212,.6,"#d9534f"),I("flower",500,212,.6,"#e8912d"),
+ I("plant",252,420,.95,"#5da85f"),I("plant",550,420,.95,"#d97b6a"),I("globe",400,448,.95,"#4a90c2"),
+ I("lamp",88,472,.95,"#f2c14e"),I("person",238,498,.92,"#4a90c2"),I("table",400,516,1.3,"#b07a45"),I("person",564,498,.92,"#e06a9b"),I("lamp",712,472,.95,"#e8912d"),
+ I("book",400,478,.72,"#d9534f"),I("chair",142,552,1,"#5da85f"),I("book",286,552,.78,"#6b4fa1"),I("cup",352,556,.62,"#d9534f"),
+ I("cat",452,548,.8,"#f2b544"),I("book",522,552,.78,"#e8912d"),I("chair",662,552,1,"#4a90c2"),
+ ...flowers(570,[200,604],["#e06a9b","#f2c14e"])]},
+{id:"nightmarket",theme:"life",name:"熱鬧夜市",desc:"燈串亮起來，鹽酥雞、珍珠奶茶和烤玉米的攤位前都是人。",bg:"night",sky:["#2c2a4d","#5a4a7d"],ground:"#453a63",items:[
+ I("moon",706,92,.95,"#f7d154"),...stars([[84,70],[190,110,.45],[612,64,.5],[120,180,.42]]),
+ I("stringLights",200,132,1.15,"#e06a9b"),I("stringLights",400,118,1.15,"#4a90c2"),I("stringLights",600,132,1.15,"#e8912d"),
+ I("nightSign",400,216,1.05,"#b94a48"),I("lantern",196,262,.68,"#d9534f"),I("lantern",606,262,.68,"#f2c14e"),
+ I("stall",150,368,1.22,"#d9534f"),I("stall",400,356,1.38,"#e8912d"),I("stall",652,368,1.22,"#6b4fa1"),
+ I("balloon",84,472,.8,"#e06a9b"),I("skewer",196,502,.9,"#b94a48"),I("person",292,504,.9,"#4a90c2"),I("corn",400,478,.9,"#f2c14e"),
+ I("person",510,504,.9,"#e06a9b"),I("bubbleTea",606,502,.9,"#e8b06a"),I("balloon",718,472,.8,"#f2c14e"),
+ I("basket",146,556,.82,"#c98f4e"),I("cat",262,554,.82,"#f2b544"),I("person",400,552,.68,"#5da85f"),I("dog",540,554,.82,"#b07a45"),I("basket",656,556,.82,"#c98f4e"),
+ I("ball",84,560,.6,"#4a90c2"),I("ball",720,560,.6,"#d9534f")]},
+{id:"trainstation",theme:"life",name:"火車站月台",desc:"火車進站了，月台上有人拉著行李箱，準備出發去旅行。",bg:"street",sky:["#bfe3f7","#eafaff"],ground:"#c9bda6",items:[
+ I("sun",92,88,.95,"#f2b544"),I("cloud",300,72,.8,"#ffffff"),I("cloud",648,84,.82,"#ffffff"),I("bird",196,150,.62,"#4a90c2"),I("bird",606,152,.58,"#e06a9b"),
+ I("clock",140,168,.82,"#2f5d8a"),I("stationSign",400,160,1.12,"#2f5d8a"),I("flag",662,168,.82,"#d9534f"),
+ I("house",108,318,1.25,"#d97b6a"),I("house",694,318,1.25,"#5a7a9e"),I("balloon",248,252,.72,"#e06a9b"),I("balloon",556,252,.72,"#f2c14e"),
+ I("train",400,392,1.72,"#2f8f7a"),
+ I("lamp",88,462,.92,"#f2c14e"),I("plant",206,478,.85,"#5da85f"),I("plant",596,478,.85,"#d97b6a"),I("lamp",714,462,.92,"#e8912d"),
+ I("person",152,518,.92,"#d9534f"),I("suitcase",244,536,.85,"#4a90c2"),I("person",400,540,.72,"#e8912d"),I("suitcase",560,536,.85,"#e06a9b"),I("person",652,518,.92,"#5da85f"),
+ I("chair",84,552,.9,"#4a90c2"),I("cat",322,558,.78,"#f2b544"),I("dog",482,558,.78,"#b07a45"),I("chair",720,552,.9,"#d9534f"),
+ ...flowers(572,[180,624],["#d9534f","#f2c14e"])]},
+{id:"convenience",theme:"life",name:"便利商店",desc:"冰櫃裡飲料排排站，飯糰、便當和珍珠奶茶都在櫃檯上。",bg:"indoor",sky:["#e3f2f7","#f7fdff"],ground:"#d9c9a8",items:[
+ I("clock",104,122,.85,"#5da85f"),I("shopSign",400,116,1.12,"#2f8f5f"),I("window",692,168,1.02,"#8a5a3b"),I("star",238,104,.5,"#f2c14e"),I("flower",566,104,.62,"#e06a9b"),
+ I("lamp",262,212,.68,"#f2c14e"),I("lamp",540,212,.68,"#e8912d"),
+ I("shelf",152,348,1.42,"#4a90c2"),I("shelf",400,338,1.58,"#2f8f7a"),I("shelf",648,348,1.42,"#6b4fa1"),
+ I("plant",82,470,.9,"#5da85f"),I("onigiri",206,468,.78,"#2f5d4f"),I("onigiri",596,468,.78,"#2f5d4f"),I("plant",720,470,.9,"#d97b6a"),
+ I("person",262,510,.9,"#e8912d"),I("table",400,522,1.32,"#8a9aab"),I("person",542,510,.9,"#4a90c2"),
+ I("bubbleTea",338,476,.72,"#e8b06a"),I("bento",400,470,.82,"#d9534f"),I("cup",466,478,.62,"#5da85f"),
+ I("basket",148,550,.82,"#c98f4e"),I("book",262,556,.72,"#e06a9b"),I("cat",400,560,.74,"#f2b544"),I("bread",522,552,.72,"#e0a458"),I("basket",654,550,.82,"#c98f4e"),
+ ...flowers(572,[196,606],["#e06a9b","#f2c14e"])]},
+{id:"farm",theme:"life",name:"鄉下農場",desc:"紅穀倉前乳牛和小豬散步，母雞帶著蛋，曳引機停在旁邊。",bg:"day",sky:["#bfe8f7","#effff4"],ground:"#a8d89a",items:[
+ I("sun",94,90,1,"#f2b544"),I("cloud",356,76,.88,"#ffffff"),I("cloud",656,102,.8,"#ffffff"),I("bird",240,152,.66,"#4a90c2"),I("kite",560,176,.78,"#e06a9b"),
+ I("tree",104,338,1.45,"#5da85f"),I("barn",400,330,1.72,"#c0392b"),I("tree",700,338,1.45,"#3f8f7a"),I("butterfly",252,226,.78,"#6b4fa1"),
+ I("flower",96,452,.95,"#f2c14e"),I("fence",208,452,1,"#b07a45"),I("person",400,456,.84,"#4a90c2"),I("fence",594,452,1,"#b07a45"),I("flower",706,452,.95,"#f2c14e"),
+ I("tractor",138,526,.92,"#d9534f"),I("cow",302,514,1.02,"#ffffff"),I("pig",468,528,.95,"#f4a7c3"),I("chicken",586,524,.88,"#ffffff"),I("dog",686,540,.85,"#b07a45"),
+ I("basket",226,560,.78,"#c98f4e"),I("carrot",366,562,.72,"#e8912d"),I("apple",522,562,.72,"#d9534f"),I("egg",640,564,.58,"#fdf3da"),
+ ...flowers(570,[76,300,580,736],["#d9534f","#e06a9b","#f2c14e"]),...grasses(576,[420,660])]},
+{id:"camping",theme:"life",name:"山裡露營",desc:"帳篷搭好了，營火旁彈吉他，星空下還有貓頭鷹陪你。",bg:"night",sky:["#26355e","#4a5a8c"],ground:"#3d5a45",items:[
+ I("fullmoon",110,102,1,"#f7e7b4"),...stars([[250,66],[386,100,.5],[520,60],[648,104,.5],[722,180,.45]]),I("cloud",620,176,.68,"#c9d4ee"),
+ I("pine",88,344,1.55,"#2f6b4f"),I("tree",206,326,1.18,"#3f8f5f"),I("tree",596,326,1.18,"#3f8f5f"),I("pine",714,344,1.55,"#2f6b4f"),
+ I("bird",206,218,.66,"#8a6a4a"),I("bird",596,218,.66,"#6b4fa1"),
+ I("tent",278,462,1.42,"#e8912d"),I("tent",540,462,1.28,"#4a90c2"),I("lantern",202,424,.72,"#f2c14e"),I("lantern",602,424,.72,"#e06a9b"),
+ I("person",150,522,.9,"#d9534f"),I("campfire",410,522,1.05,"#e8732d"),I("person",662,522,.9,"#5da85f"),
+ I("backpack",232,552,.82,"#6b4fa1"),I("guitar",326,554,.82,"#c98f4e"),I("cup",492,558,.62,"#d9534f"),I("backpack",584,552,.82,"#2f8f7a"),
+ I("mushroom",88,556,.8,"#d9534f"),I("cat",410,566,.68,"#f2b544"),I("mushroom",716,556,.8,"#e8912d"),
+ ...flowers(572,[180,640],["#e8a7bf","#f2c14e"]),...grasses(576,[300,520])]},
+{id:"cattown",theme:"toon",name:"貓咪小鎮",desc:"整條街都是貓咪的家，屋頂上還坐著一隻。",bg:"street",sky:["#fde3ec","#fff2f6"],ground:"#f2cf9f",items:[
+ I("sun",96,90,1,"#f2b544"),I("cloud",380,78,.85,"#ffffff"),I("cloud",656,100,.8,"#ffffff"),
+ I("house",150,330,1.7,"#e06a9b"),I("house",400,312,1.85,"#6b4fa1"),I("house",652,330,1.7,"#4a90c2"),
+ I("cat",150,196,.85,"#f2b544"),I("cat",400,452,1.25,"#ffffff"),I("cat",258,516,1,"#4a4a55"),I("cat",548,516,1,"#e8912d"),I("cat",680,452,.9,"#b8b8c8"),
+ I("tree",76,470,1.15,"#e8a7bf"),I("tree",732,470,1.15,"#5da85f"),I("lamp",330,470,1,"#f2c14e"),I("lamp",478,470,1,"#f2c14e"),
+ I("fish",400,180,.8,"#4a90c2"),I("balloon",250,268,.8,"#d9534f"),I("balloon",556,268,.8,"#f2c14e"),
+ I("basket",150,552,.85,"#c98f4e"),I("ball",652,556,.8,"#e06a9b"),I("bird",540,150,.7,"#4a90c2"),I("butterfly",262,150,.75,"#e06a9b"),
+ ...flowers(568,[90,210,320,490,600,716],["#e06a9b","#d9534f","#f2c14e"])]},
+{id:"bearforest",theme:"toon",name:"熊熊森林",desc:"熊熊一家住在森林裡，蘑菇和蜂蜜罐都在這兒。",bg:"day",sky:["#cdeecd","#f0fbef"],ground:"#9fd08a",items:[
+ I("sun",700,92,1,"#f2b544"),I("cloud",180,84,.9,"#ffffff"),I("cloud",440,66,.7,"#ffffff"),
+ I("pine",92,320,1.7,"#3f8f5f"),I("pine",712,320,1.7,"#3f8f5f"),I("tree",228,300,1.45,"#5da85f"),I("tree",576,300,1.45,"#7fb069"),
+ I("bear",400,442,1.8,"#b07a45"),I("bear",226,506,1.1,"#d9a066"),I("rabbit",580,512,1.05,"#fdf6e3"),
+ I("mushroom",120,512,1,"#d9534f"),I("mushroom",688,512,1,"#e8912d"),I("mushroom",330,552,.8,"#6b4fa1"),
+ I("cup",476,548,.85,"#f2c14e"),I("apple",140,420,.8,"#d9534f"),I("apple",664,420,.8,"#a8c256"),
+ I("butterfly",330,220,.85,"#e06a9b"),I("bird",476,196,.8,"#4a90c2"),I("balloon",400,150,.8,"#d9534f"),
+ ...flowers(566,[70,180,290,520,630,740],["#d9534f","#e06a9b","#f2c14e"]),...grasses(574,[240,560])]},
+{id:"rabbitgarden",theme:"toon",name:"兔子花園",desc:"兔子種了一園子花，胡蘿蔔也長得正好。",bg:"day",sky:["#d8f3dc","#f4fff4"],ground:"#a8d89a",items:[
+ I("sun",100,92,1.05,"#f2b544"),I("cloud",400,78,.9,"#ffffff"),I("cloud",664,104,.8,"#ffffff"),I("rainbow",640,250,1.05,"#d9534f"),
+ I("tree",110,340,1.6,"#e8a7bf"),I("house",688,352,1.4,"#e06a9b"),
+ I("rabbit",330,452,1.5,"#fdf6e3"),I("rabbit",520,500,1.1,"#f2d7e0"),I("cat",180,516,.95,"#f2b544"),
+ I("carrot",424,540,.95,"#e8912d"),I("carrot",248,556,.8,"#d97b29"),I("basket",616,540,.95,"#c98f4e"),
+ I("butterfly",250,230,.9,"#6b4fa1"),I("butterfly",520,260,.8,"#e06a9b"),I("bird",400,190,.8,"#4a90c2"),
+ I("mushroom",96,540,.9,"#d9534f"),I("cup",716,540,.8,"#4a90c2"),I("balloon",556,150,.8,"#f2c14e"),
+ ...flowers(560,[70,150,300,470,580,680,744],["#d9534f","#e06a9b","#f2c14e","#6b4fa1"]),...grasses(574,[210,390])]},
+{id:"penguin",theme:"toon",name:"企鵝冰原",desc:"企鵝們在冰上滑來滑去，雪人是他們的好朋友。",bg:"snow",sky:["#cfe9f7","#f2fbff"],ground:"#ffffff",items:[
+ I("moon",96,92,1.05,"#f7d154"),...stars([[250,70],[400,104,.5],[560,64],[690,110,.5]]),
+ I("cloud",470,130,.8,"#ffffff"),I("house",400,330,1.7,"#eaf6fd"),I("pine",104,350,1.5,"#3f8f5f"),I("pine",700,350,1.5,"#3f8f5f"),
+ I("penguin",250,492,1.35,"#3a4a63"),I("penguin",420,512,1.15,"#4a5a73"),I("penguin",580,492,1.3,"#2f3d55"),
+ I("snowman",130,516,1.15,"#4a90c2"),I("fish",330,556,.8,"#e8912d"),I("fish",500,560,.8,"#4a90c2"),
+ I("gift",676,540,.9,"#d9534f"),I("ball",180,562,.75,"#e06a9b"),I("balloon",640,220,.8,"#e06a9b"),I("star",400,168,.75,"#f7d154"),
+ I("tree",210,300,1,"#bfe3f2"),I("tree",596,300,1,"#bfe3f2"),
+ ...flowers(570,[90,290,640,730],["#ffffff","#bfe3f2"]),...grasses(574,[380,540])]},
+{id:"dogpark",theme:"toon",name:"狗狗公園",desc:"狗狗們追著球跑，公園裡熱鬧得不得了。",bg:"day",sky:["#bfe8f7","#eafaff"],ground:"#a8d89a",items:[
+ I("sun",700,92,1.05,"#f2b544"),I("cloud",170,84,.9,"#ffffff"),I("cloud",440,104,.75,"#ffffff"),
+ I("tree",104,330,1.7,"#5da85f"),I("tree",700,330,1.55,"#3f8f7a"),I("house",400,320,1.6,"#e8912d"),
+ I("dog",250,500,1.35,"#b07a45"),I("dog",470,516,1.2,"#fdf6e3"),I("dog",624,500,1.3,"#4a4a55"),
+ I("ball",362,548,.9,"#d9534f"),I("ball",556,556,.75,"#4a90c2"),I("bread",150,540,.85,"#e0a458"),
+ I("basket",400,452,.95,"#c98f4e"),I("balloon",210,230,.85,"#d9534f"),I("balloon",596,230,.85,"#f2c14e"),
+ I("butterfly",330,200,.85,"#e06a9b"),I("bird",500,180,.8,"#4a90c2"),I("cat",96,520,.9,"#f2b544"),
+ ...flowers(566,[70,180,300,520,660,744],["#d9534f","#f2c14e","#e06a9b"]),...grasses(574,[240,600])]},
+{id:"ocean",theme:"toon",name:"海底世界",desc:"魚兒、烏龜和章魚在珊瑚間游泳，泡泡一直冒。",bg:"under",sky:["#2f7fa8","#57b6d9"],ground:"#2a6b8f",items:[
+ I("boat",400,96,1.15,"#d9534f"),I("cloud",150,120,.7,"#dff6ff"),I("cloud",650,120,.7,"#dff6ff"),
+ I("fish",170,260,1.15,"#e8912d"),I("fish",400,300,1.3,"#f2c14e"),I("fish",630,260,1.15,"#e06a9b"),
+ I("fish",262,404,.95,"#4a90c2"),I("fish",548,404,.95,"#5da85f"),I("turtle",400,478,1.35,"#5da85f"),
+ I("octopus",140,486,1.2,"#e06a9b"),I("octopus",664,486,1.2,"#6b4fa1"),
+ I("star",250,548,.85,"#e8912d"),I("star",556,548,.85,"#f2c14e"),I("mushroom",84,556,.9,"#d9534f"),I("mushroom",722,556,.9,"#e06a9b"),
+ I("grass",180,560,1.1,"#3fbf8f"),I("grass",624,560,1.1,"#3fbf8f"),I("grass",330,566,.9,"#57d9a3"),I("grass",476,566,.9,"#57d9a3"),
+ I("ball",96,360,.7,"#dff6ff"),I("ball",706,360,.7,"#dff6ff"),I("ball",400,180,.6,"#dff6ff"),I("flower",262,520,.75,"#e06a9b"),I("flower",548,520,.75,"#d9534f")]},
+{id:"panda",theme:"toon",name:"熊貓竹林",desc:"熊貓一家在竹林裡吃竹子，小兔子也來一起玩。",bg:"day",sky:["#d8f3dc","#f4fff4"],ground:"#9fd08a",items:[
+ I("sun",700,92,1,"#f2b544"),I("cloud",180,84,.88,"#ffffff"),I("cloud",440,66,.72,"#ffffff"),I("bird",400,178,.78,"#4a90c2"),
+ I("bamboo",88,356,1.5,"#4da368"),I("bamboo",182,336,1.28,"#5da85f"),I("bamboo",620,336,1.28,"#5da85f"),I("bamboo",714,356,1.5,"#4da368"),
+ I("butterfly",282,232,.82,"#e06a9b"),I("butterfly",524,232,.82,"#6b4fa1"),
+ I("panda",400,458,1.68,"#ffffff"),I("panda",232,514,1.02,"#ffffff"),I("panda",572,514,1.02,"#ffffff"),
+ I("rabbit",132,540,.85,"#fdf6e3"),I("ball",672,552,.78,"#d9534f"),
+ I("mushroom",322,556,.78,"#d9534f"),I("bamboo",402,552,.55,"#5da85f"),I("mushroom",484,556,.78,"#e8912d"),
+ I("apple",262,566,.62,"#d9534f"),I("carrot",546,566,.62,"#e8912d"),
+ ...flowers(570,[76,180,620,736],["#e06a9b","#f2c14e"]),...grasses(576,[300,500])]},
+{id:"dino",theme:"toon",name:"恐龍樂園",desc:"長頸龍和三角龍在火山旁散步，恐龍蛋快要孵出來了。",bg:"day",sky:["#ffe3b3","#fff8e8"],ground:"#b5d99a",items:[
+ I("sun",94,90,1,"#f2b544"),I("cloud",340,76,.86,"#ffffff"),I("cloud",660,100,.8,"#ffffff"),I("bird",556,158,.7,"#6b4fa1"),
+ I("tree",104,344,1.5,"#5da85f"),I("volcano",400,318,1.62,"#8a7a6a"),I("tree",700,344,1.5,"#3f8f7a"),
+ I("butterfly",238,226,.78,"#e06a9b"),I("butterfly",566,238,.72,"#4a90c2"),
+ I("dino",286,478,1.42,"#5da85f"),I("dino2",548,492,1.22,"#e8912d"),I("plant",414,500,.95,"#d97b6a"),
+ I("dinoEgg",142,542,.9,"#bfe3c8"),I("dinoEgg",664,542,.9,"#f7d7e0"),
+ I("mushroom",366,556,.78,"#d9534f"),I("mushroom",468,558,.72,"#6b4fa1"),
+ I("apple",232,564,.64,"#d9534f"),I("carrot",596,564,.64,"#e8912d"),I("plant",180,478,.78,"#5da85f"),I("plant",624,478,.78,"#d97b6a"),I("flower",414,424,.68,"#e06a9b"),
+ ...flowers(570,[72,180,624,738],["#d9534f","#f2c14e"]),...grasses(576,[300,510])]},
+{id:"robotcity",theme:"toon",name:"機器人城市",desc:"機器人一家住在城裡，齒輪轉啊轉，火箭從屋頂飛過。",bg:"street",sky:["#dfe8f7","#f4f8ff"],ground:"#c9c4d9",items:[
+ I("cloud",150,84,.85,"#ffffff"),I("cloud",652,92,.82,"#ffffff"),I("star",262,118,.55,"#f2c14e"),I("star",542,118,.55,"#e06a9b"),
+ I("gear",140,208,.82,"#8a9aab"),I("rocket",400,176,.82,"#d9534f"),I("gear",662,208,.82,"#e8912d"),
+ I("house",132,338,1.48,"#6b4fa1"),I("house",400,322,1.62,"#4a90c2"),I("house",670,338,1.48,"#e06a9b"),
+ I("lamp",104,472,.92,"#f2c14e"),I("plant",262,458,.85,"#5da85f"),I("plant",542,458,.85,"#d97b6a"),I("lamp",700,472,.92,"#e8912d"),
+ I("robot",232,514,1.02,"#b8c9d9"),I("robot",402,482,1.42,"#7fb3d9"),I("robot",574,514,1.02,"#d9b8e0"),
+ I("gear",262,302,.58,"#f2c14e"),I("gear",542,302,.58,"#5da85f"),I("cat",140,552,.82,"#9aa7b5"),I("ball",322,558,.72,"#d9534f"),I("ball",486,558,.72,"#4a90c2"),I("dog",664,552,.82,"#9aa7b5"),
+ ...flowers(572,[200,604],["#e06a9b","#f2c14e"]),I("star",402,566,.58,"#f7d154")]},
+{id:"space",theme:"toon",name:"外太空冒險",desc:"飛碟、火箭和外星人一起在星球間旅行，太空人揮揮手。",bg:"night",sky:["#1c2348","#3d4478"],ground:"#2e3557",items:[
+ I("fullmoon",692,104,.98,"#f7e7b4"),...stars([[84,66],[206,120,.45],[560,60],[724,196,.45],[120,250,.42]]),
+ I("comet",300,104,.85,"#7ee8fa"),I("comet",486,150,.62,"#f4a7c3"),
+ I("planet",150,196,1.05,"#e06a9b"),I("ufo",400,212,1.18,"#8a9aab"),I("planet",628,268,.78,"#4a90c2"),
+ I("moon",104,348,.72,"#f7d154"),I("star",262,330,.68,"#f7d154"),I("star",544,330,.68,"#f7d154"),
+ I("rocket",402,428,1.5,"#d9534f"),I("alien",232,506,1.08,"#8fce8f"),I("alien",574,506,1.08,"#b8e0a8"),
+ I("ball",132,478,.78,"#6b4fa1"),I("ball",672,478,.78,"#e8912d"),
+ I("flag",150,556,.8,"#d9534f"),I("astronaut",402,548,.88,"#f2b544"),I("flag",654,556,.8,"#4a90c2"),
+ I("flower",262,562,.68,"#e06a9b"),I("flower",544,562,.68,"#f2c14e"),...grasses(574,[330,478])]},
+{id:"candyhouse",theme:"toon",name:"糖果屋",desc:"糖霜屋頂、棒棒糖路燈，甜甜圈和冰淇淋圍著小屋。",bg:"day",sky:["#fde3ec","#fff6f9"],ground:"#f7d7c4",items:[
+ I("sun",94,90,1,"#f2b544"),I("cloud",356,78,.88,"#ffffff"),I("cloud",660,104,.8,"#ffffff"),I("rainbow",626,244,1.02,"#d9534f"),I("bird",400,168,.74,"#4a90c2"),
+ I("tree",104,352,1.45,"#e8a7bf"),I("candyHouse",400,368,1.78,"#f7c8d8"),I("tree",700,352,1.45,"#b79ce0"),
+ I("butterfly",262,232,.8,"#6b4fa1"),I("butterfly",540,232,.8,"#e06a9b"),
+ I("candyCane",248,440,.85,"#d9534f"),I("candyCane",556,440,.85,"#d9534f"),
+ I("lollipop",150,492,.95,"#e06a9b"),I("cat",402,530,.92,"#ffffff"),I("lollipop",654,492,.95,"#6b4fa1"),
+ I("iceCream",238,546,.85,"#bfe3f2"),I("donut",322,556,.82,"#e06a9b"),I("donut",486,556,.82,"#6b4fa1"),I("iceCream",570,546,.85,"#f7d154"),
+ I("balloon",84,472,.78,"#d9534f"),I("balloon",720,472,.78,"#f2c14e"),
+ ...flowers(572,[140,262,544,668],["#e06a9b","#d9534f"]),...grasses(576,[360,450])]},
+{id:"circus",theme:"toon",name:"馬戲團",desc:"大象、猴子和海豹一起表演，爆米花香香的，帳篷好熱鬧。",bg:"day",sky:["#bfe8f7","#eafaff"],ground:"#f2d5a0",items:[
+ I("sun",94,90,1,"#f2b544"),I("cloud",330,76,.86,"#ffffff"),I("cloud",664,100,.8,"#ffffff"),
+ I("balloon",140,226,.82,"#d9534f"),I("star",262,176,.62,"#f7d154"),I("star",542,176,.62,"#f7d154"),I("balloon",664,226,.82,"#f2c14e"),
+ I("circusTent",402,366,1.78,"#d9534f"),
+ I("butterfly",218,330,.74,"#e06a9b"),I("butterfly",590,330,.74,"#6b4fa1"),
+ I("person",140,518,.92,"#e8912d"),I("elephant",262,510,1.12,"#a8b8c9"),I("seal",418,516,.95,"#9fc3d9"),I("monkey",556,508,1.02,"#b07a45"),I("person",668,518,.92,"#4a90c2"),
+ I("ball",418,566,.66,"#d9534f"),I("popcorn",330,556,.8,"#d9534f"),I("popcorn",502,556,.8,"#e8912d"),
+ I("flag",218,452,.7,"#e06a9b"),I("flag",590,452,.7,"#4a90c2"),I("star",402,452,.6,"#f7d154"),I("cat",82,556,.8,"#f2b544"),I("dog",726,556,.8,"#b07a45"),
+ ...flowers(572,[180,624],["#d9534f","#e06a9b"]),...grasses(576,[262,556])]}
+];
+
+/* ============ 場景繪製 ============ */
+function bgInner(sc,p){
+ let s=`<defs><linearGradient id="${p}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sc.sky[0]}"/><stop offset="1" stop-color="${sc.sky[1]}"/></linearGradient></defs><rect width="800" height="600" fill="url(#${p}-sky)"/>`;
+ if(sc.bg==="indoor"){
+  s+=`<rect y="428" width="800" height="172" fill="${sc.ground}"/><rect y="420" width="800" height="10" fill="rgba(0,0,0,.08)"/><ellipse cx="400" cy="536" rx="300" ry="52" fill="rgba(255,255,255,.35)"/><ellipse cx="400" cy="536" rx="220" ry="36" fill="rgba(185,74,72,.14)"/>`;
+ }else if(sc.bg==="under"){
+  s+=`<g fill="rgba(255,255,255,.13)"><polygon points="120,0 210,0 130,600 30,600"/><polygon points="420,0 490,0 450,600 360,600"/><polygon points="660,0 740,0 760,600 660,600"/></g><ellipse cx="400" cy="640" rx="560" ry="110" fill="${sc.ground}"/><g fill="rgba(255,255,255,.5)">${[[90,200,7],[120,150,5],[700,190,6],[668,140,4],[330,120,5],[520,90,4]].map(b=>`<circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}"/>`).join("")}</g>`;
+ }else if(sc.bg==="sea"){
+  s+=`<rect y="330" width="800" height="270" fill="${sc.ground}"/><g stroke="rgba(255,255,255,.65)" stroke-width="5" fill="none" stroke-linecap="round"><path d="M30 386 q22 -14 44 0 q22 14 44 0"/><path d="M620 400 q22 -14 44 0 q22 14 44 0"/><path d="M120 452 q22 -14 44 0 q22 14 44 0"/><path d="M560 470 q22 -14 44 0 q22 14 44 0"/></g>`;
+  if(sc.id==="beach")s+=`<path d="M0 452 Q260 410 520 448 Q700 474 800 452 L800 600 L0 600Z" fill="#f7e3ae"/>`;
+ }else if(sc.bg==="river"){
+  s+=`<path d="M0 318 Q160 262 340 300 Q560 338 800 292 L800 372 L0 372Z" fill="#8fce8f"/><path d="M0 336 Q220 306 460 332 Q660 352 800 330 L800 372 L0 372Z" fill="#6faf62"/><rect y="368" width="800" height="172" fill="${sc.ground}"/><g stroke="rgba(255,255,255,.7)" stroke-width="5" fill="none" stroke-linecap="round"><path d="M36 414 q22 -13 44 0 q22 13 44 0"/><path d="M628 424 q22 -13 44 0 q22 13 44 0"/><path d="M96 492 q22 -13 44 0 q22 13 44 0"/><path d="M560 506 q22 -13 44 0 q22 13 44 0"/><path d="M300 522 q22 -13 44 0 q22 13 44 0"/></g><path d="M0 540 Q240 516 500 538 Q680 552 800 538 L800 600 L0 600Z" fill="#f2dcae"/>`;
+ }else{
+  if(sc.bg==="street"){
+   s+=`<g fill="rgba(0,0,0,.07)"><rect x="16" y="180" width="110" height="260"/><rect x="676" y="164" width="108" height="276"/><rect x="300" y="140" width="90" height="300"/></g>`;
+  }
+  s+=`<ellipse cx="130" cy="486" rx="330" ry="120" fill="${sc.ground}" opacity=".75"/><ellipse cx="680" cy="496" rx="340" ry="124" fill="${sc.ground}" opacity=".85"/><rect y="470" width="800" height="130" fill="${sc.ground}"/>`;
+  if(sc.bg==="snow")s+=`<g fill="rgba(255,255,255,.9)">${[[70,160],[190,220],[610,190],[730,250],[330,150],[520,230],[120,300],[680,320]].map(d=>`<circle cx="${d[0]}" cy="${d[1]}" r="5"/>`).join("")}</g>`;
+ }
+ return s;
+}
+function itemSVG(it,mut){
+ if(mut&&mut.type==="hide")return "";
+ const x=it.x+(mut&&mut.type==="move"?mut.dx:0), y=it.y+(mut&&mut.type==="move"?mut.dy:0);
+ const k=mut&&mut.type==="scale"?mut.k:1;
+ const flip=mut&&mut.type==="flip"?-1:1;
+ const deg=mut&&mut.type==="rotate"?mut.deg:0;
+ const color=mut&&mut.type==="color"?mut.color:it.c;
+ const variant=mut&&mut.type==="detail"?1:0;
+ return `<g transform="translate(${x} ${y}) rotate(${deg}) scale(${it.s*k*flip} ${it.s*k})">${DRAW[it.t](color,variant)}</g>`;
+}
+function ringPos(it,mut){
+ if(mut&&mut.type==="move")return[it.x+mut.dx,it.y+mut.dy];
+ return[it.x,it.y];
+}
+function sceneInner(sc,muts,opts){
+ opts=opts||{};const p=opts.prefix||"s";
+ let s=bgInner(sc,p);
+ sc.items.forEach((it,i)=>{s+=itemSVG(it,muts?muts[i]:null);});
+ if(opts.rings){
+  opts.rings.forEach(i=>{
+   const it=sc.items[i],mut=opts.side==="B"&&muts?muts[i]:null;
+   const[x,y]=ringPos(it,mut),r=Math.min(96,54*it.s+16);
+   s+=`<circle class="ring${opts.hint===i?" hint":""}" cx="${x}" cy="${y}" r="${r}"/>`;
+  });
+ }
+ if(opts.marks)opts.marks.forEach(m=>{s+=`<g class="xmark"><line x1="${m.x-15}" y1="${m.y-15}" x2="${m.x+15}" y2="${m.y+15}"/><line x1="${m.x+15}" y1="${m.y-15}" x2="${m.x-15}" y2="${m.y+15}"/></g>`;});
+ return s;
+}
+function sceneSVG(sc,muts,opts){
+ return `<svg viewBox="0 0 800 600" role="img" aria-label="${sc.name}">${sceneInner(sc,muts,opts)}</svg>`;
+}
+/* ============ 不同生成 ============ */
+function makeMutations(sc,n){
+ const idx=shuffle(sc.items.map((_,i)=>i)).slice(0,n);
+ const muts={};
+ idx.forEach(i=>{
+  const it=sc.items[i];
+  const types=["color","color","scale","move","move"];
+  if(it.s<=1.15)types.push("hide","hide");
+  if(ASYM.has(it.t))types.push("flip");
+  if(ROTATABLE.has(it.t))types.push("rotate");
+  if(DETAIL.has(it.t))types.push("detail","detail");
+  const type=pick(types),m={type};
+  if(type==="color")m.color=pick(PALETTE.filter(c=>c!==it.c));
+  if(type==="scale")m.k=it.s>1.4?pick([.84,1.16]):pick([.66,1.34]);
+  if(type==="move"){
+   m.dx=pick([-1,1])*rnd(24,36);m.dy=pick([-1,1])*rnd(10,20);
+   if(it.x+m.dx<50||it.x+m.dx>750)m.dx=-m.dx;
+   if(it.y+m.dy<46||it.y+m.dy>556)m.dy=-m.dy;
+  }
+  if(type==="rotate")m.deg=pick([-1,1])*((it.t==="flower"||it.t==="star")?36:rnd(16,30));
+  muts[i]=m;
+ });
+ return muts;
+}
+/* ============ 遊戲狀態 ============ */
+const state={scene:SCENES[0],count:10,muts:{},found:new Set(),miss:0,hints:0,answer:false,hintIdx:null,
+ marks:{A:[],B:[]},startAt:Date.now(),elapsed:0,done:false,timer:null};
+function fmt(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function elapsedNow(){return state.done||state.answer?state.elapsed:state.elapsed+(Date.now()-state.startAt);}
+function render(){
+ const sc=state.scene;
+ const rings=new Set(state.found);
+ if(state.answer)Object.keys(state.muts).forEach(i=>rings.add(+i));
+ if(state.hintIdx!==null)rings.add(state.hintIdx);
+ const ringArr=[...rings];
+ $("#stageA").innerHTML=sceneSVG(sc,null,{prefix:"a",side:"A",rings:ringArr,hint:state.hintIdx,marks:state.marks.A});
+ $("#stageB").innerHTML=sceneSVG(sc,state.muts,{prefix:"b",side:"B",rings:ringArr,hint:state.hintIdx,marks:state.marks.B});
+ $("#sceneName").textContent=sc.name+" · 找 "+state.count+" 個不同";
+ $("#sceneDesc").textContent=sc.desc;
+ $("#stFound").textContent=state.found.size+" / "+state.count;
+ $("#stMiss").textContent=state.miss;
+ $("#bar").style.width=(state.found.size/state.count*100)+"%";
+ $("#btnAnswer").textContent=state.answer?"隱藏解答":"看解答";
+ const banner=$("#doneBanner");
+ if(state.done){
+  banner.textContent="全部找到！用時 "+fmt(state.elapsed)+"，點錯 "+state.miss+" 次"+(state.hints?"，用了 "+state.hints+" 次提示":"，一次提示都沒用")+"。按「換一組」再挑戰一次。";
+  banner.classList.add("show");
+ }else banner.classList.remove("show");
+ document.querySelectorAll(".scene-card").forEach(c=>c.classList.toggle("sel",c.dataset.id===sc.id));
+}
+function newRound(keepMuts){
+ if(!keepMuts)state.muts=makeMutations(state.scene,state.count);
+ state.found=new Set();state.miss=0;state.hints=0;state.answer=false;state.hintIdx=null;
+ state.marks={A:[],B:[]};state.elapsed=0;state.startAt=Date.now();state.done=false;
+ render();
+}
+function selectScene(sc,scroll){
+ state.scene=sc;newRound(false);
+ if(scroll&&window.innerWidth<=1080)$(".game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function onStageClick(side,e){
+ if(state.done||state.answer)return;
+ const svg=e.currentTarget.querySelector("svg"),rect=svg.getBoundingClientRect();
+ const x=(e.clientX-rect.left)/rect.width*800,y=(e.clientY-rect.top)/rect.height*600;
+ let best=null,bestScore=1e9;
+ Object.keys(state.muts).forEach(k=>{
+  const i=+k;if(state.found.has(i))return;
+  const it=state.scene.items[i];
+  const[px,py]=side==="B"?ringPos(it,state.muts[i]):[it.x,it.y];
+  const r=58*it.s+22,d=Math.hypot(x-px,y-py);
+  if(d<r&&d/r<bestScore){bestScore=d/r;best=i;}
+ });
+ if(best!==null){
+  state.found.add(best);
+  if(state.found.size>=state.count){state.elapsed=elapsedNow();state.done=true;}
+  render();return;
+ }
+ for(const i of state.found){
+  const it=state.scene.items[i];
+  const[px,py]=side==="B"?ringPos(it,state.muts[i]):[it.x,it.y];
+  if(Math.hypot(x-px,y-py)<58*it.s+22)return;
+ }
+ state.miss++;state.marks[side].push({x,y});render();
+ setTimeout(()=>{state.marks[side]=state.marks[side].filter(m=>m.x!==x||m.y!==y);render();},650);
+}
+$("#stageA").addEventListener("click",e=>onStageClick("A",e));
+$("#stageB").addEventListener("click",e=>onStageClick("B",e));
+state.timer=setInterval(()=>{$("#stTime").textContent=fmt(elapsedNow());},400);
+/* ============ 選單 ============ */
+function buildPicker(){
+ const groups=$("#groups");groups.innerHTML="";
+ Object.keys(THEMES).forEach(theme=>{
+  const list=SCENES.filter(s=>s.theme===theme);
+  const div=document.createElement("div");div.className="group";div.dataset.theme=theme;
+  div.innerHTML=`<div class="group-head"><span class="dot" style="background:${THEMES[theme].color}"></span><b>${THEMES[theme].name}</b><span>${list.length} 個場景</span></div>`;
+  const cards=document.createElement("div");cards.className="cards";
+  list.forEach(sc=>{
+   const b=document.createElement("button");b.className="scene-card";b.dataset.id=sc.id;
+   b.innerHTML=sceneSVG(sc,null,{prefix:"t-"+sc.id})+`<span>${sc.name}</span>`;
+   b.addEventListener("click",()=>selectScene(sc,true));
+   cards.appendChild(b);
+  });
+  div.appendChild(cards);groups.appendChild(div);
+ });
+ const minis=$("#minis");minis.innerHTML="";
+ Object.keys(THEMES).forEach(theme=>{
+  const sc=SCENES.find(s=>s.theme===theme);
+  const d=document.createElement("div");d.className="mini";d.dataset.theme=theme;
+  d.setAttribute("role","button");d.setAttribute("tabindex","0");
+  d.innerHTML=sceneSVG(sc,null,{prefix:"m-"+sc.id})+`<span>${THEMES[theme].name} ${SCENES.filter(x=>x.theme===theme).length} 個場景</span>`;
+  const go=()=>{setFilter(theme);selectScene(sc,true);};
+  d.addEventListener("click",go);
+  d.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});
+  minis.appendChild(d);
+ });
+}
+function setFilter(f){
+ document.querySelectorAll("#filters .chip").forEach(c=>c.classList.toggle("on",c.dataset.f===f));
+ document.querySelectorAll(".group").forEach(g=>{g.style.display=(f==="all"||g.dataset.theme===f)?"":"none";});
+}
+$("#filters").addEventListener("click",e=>{
+ const b=e.target.closest(".chip");if(b)setFilter(b.dataset.f);
+});
+/* ============ 控制鈕 ============ */
+$("#countSeg").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ state.count=+b.dataset.n;
+ document.querySelectorAll("#countSeg button").forEach(x=>x.classList.toggle("on",x===b));
+ $("#countNote").textContent=state.count===10?"10 個適合暖身，20 個要慢慢比對。":"20 個是挑戰版，連小花小草都可能不一樣。";
+ newRound(false);
+});
+$("#btnNew").addEventListener("click",()=>newRound(false));
+$("#btnRestart").addEventListener("click",()=>newRound(true));
+$("#btnRandom").addEventListener("click",()=>{
+ let sc=pick(SCENES);if(sc===state.scene)sc=pick(SCENES.filter(s=>s!==state.scene));
+ selectScene(sc,false);
+});
+$("#btnHint").addEventListener("click",()=>{
+ if(state.done||state.answer)return;
+ const left=Object.keys(state.muts).map(Number).filter(i=>!state.found.has(i));
+ if(!left.length)return;
+ state.hints++;state.hintIdx=pick(left);render();
+ setTimeout(()=>{state.hintIdx=null;render();},1700);
+});
+$("#btnAnswer").addEventListener("click",()=>{
+ if(!state.answer&&!state.done)state.elapsed=elapsedNow();
+ if(state.answer&&!state.done)state.startAt=Date.now();
+ state.answer=!state.answer;render();
+});
+/* ============ 下載圖片 ============ */
+function downloadPNG(withAnswer){
+ const sc=state.scene;
+ const rings=withAnswer?Object.keys(state.muts).map(Number):[];
+ const title=sc.name+" · 找 "+state.count+" 個不同"+(withAnswer?"（解答）":"");
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="740" viewBox="0 0 1640 740">`
+  +`<rect width="1640" height="740" fill="#fffdf7"/>`
+  +`<text x="30" y="52" font-family="sans-serif" font-size="34" font-weight="bold" fill="#2c2620">${title}</text>`
+  +`<text x="30" y="88" font-family="sans-serif" font-size="20" fill="#7a6f60">圖一</text>`
+  +`<text x="850" y="88" font-family="sans-serif" font-size="20" fill="#7a6f60">圖二</text>`
+  +`<g transform="translate(20 100)">${sceneInner(sc,null,{prefix:"da",side:"A",rings})}</g>`
+  +`<g transform="translate(820 100)">${sceneInner(sc,state.muts,{prefix:"db",side:"B",rings})}</g>`
+  +`<text x="30" y="728" font-family="sans-serif" font-size="19" fill="#7a6f60">姓名：＿＿＿＿＿＿　日期：＿＿＿＿＿＿　找到：＿＿＿ 個</text></svg>`;
+ const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));
+ const img=new Image();
+ img.onload=()=>{
+  const canvas=document.createElement("canvas");canvas.width=2624;canvas.height=1184;
+  const ctx=canvas.getContext("2d");ctx.fillStyle="#fffdf7";ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  URL.revokeObjectURL(url);
+  canvas.toBlob(blob=>{
+   const a=document.createElement("a");
+   a.href=URL.createObjectURL(blob);
+   a.download=sc.name+"-找"+state.count+"個不同"+(withAnswer?"-解答":"")+".png";
+   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  },"image/png");
+ };
+ img.src=url;
+}
+$("#btnPng").addEventListener("click",()=>downloadPNG(false));
+$("#btnPngAns").addEventListener("click",()=>downloadPNG(true));
+/* ============ 啟動 ============ */
+SCENES.forEach(sc=>{if(sc.items.length<24)console.warn(sc.name+" 元素只有 "+sc.items.length);});
+buildPicker();
+newRound(false);
+</script>
+</body>
+</html>
